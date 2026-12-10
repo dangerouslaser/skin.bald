@@ -93,6 +93,7 @@
 		<param name="id" /><param name="kind" /><param name="path" /><param name="field" />
 		<!-- The show or artist column: not for TV shows and artists, whose show or artist is themselves. -->
 		<param name="series">true</param>
+		<param name="target">videos</param>
 		<definition>
 			<control type="list" id="$PARAM[id]">
 				<left>Bald_SafeLeft</left><top>Bald_ContentTop</top><width>1140</width><height>624</height>
@@ -111,7 +112,7 @@
 					<control type="label"><left>752</left><width>80</width><height>48</height><align>right</align><aligny>center</aligny><font>Bald_CaptionMeta</font><textcolor>bald_ink</textcolor><label>$INFO[ListItem.Year]</label></control>
 					<control type="label"><left>856</left><width>260</width><height>48</height><align>right</align><aligny>center</aligny><font>Bald_CaptionMeta</font><textcolor>bald_ink70</textcolor><label>$INFO[ListItem.TVShowTitle]$INFO[ListItem.Artist]</label><visible>$PARAM[series]</visible></control>
 				</focusedlayout>
-				<content limit="100" browse="never">$PARAM[path]?xsp={"rules":{"and":[{"field":"$PARAM[field]","operator":"contains","value":["$INFO[Skin.String(Bald.SearchQuery)]"]}]},"type":"$PARAM[kind]"}</content>
+				<content target="$PARAM[target]" limit="100" browse="never">$PARAM[path]?xsp={"rules":{"and":[{"field":"$PARAM[field]","operator":"contains","value":["$INFO[Skin.String(Bald.SearchQuery)]"]}]},"type":"$PARAM[kind]"}</content>
 			</control>
 		</definition>
 	</include>
@@ -120,9 +121,9 @@
 		<include content="Bald_SearchLibraryList"><param name="id">72</param><param name="kind">tvshows</param><param name="path">videodb://tvshows/titles/</param><param name="field">title</param><param name="series">false</param></include>
 		<include content="Bald_SearchLibraryList"><param name="id">73</param><param name="kind">episodes</param><param name="path">videodb://tvshows/titles/-1/-1/</param><param name="field">title</param></include>
 		<include content="Bald_SearchLibraryList"><param name="id">74</param><param name="kind">musicvideos</param><param name="path">videodb://musicvideos/titles/</param><param name="field">title</param></include>
-		<include content="Bald_SearchLibraryList"><param name="id">75</param><param name="kind">artists</param><param name="path">musicdb://artists/</param><param name="field">artist</param><param name="series">false</param></include>
-		<include content="Bald_SearchLibraryList"><param name="id">76</param><param name="kind">albums</param><param name="path">musicdb://albums/</param><param name="field">album</param></include>
-		<include content="Bald_SearchLibraryList"><param name="id">77</param><param name="kind">songs</param><param name="path">musicdb://songs/</param><param name="field">title</param></include>
+		<include content="Bald_SearchLibraryList"><param name="id">75</param><param name="kind">artists</param><param name="path">musicdb://artists/</param><param name="field">artist</param><param name="series">false</param><param name="target">music</param></include>
+		<include content="Bald_SearchLibraryList"><param name="id">76</param><param name="kind">albums</param><param name="path">musicdb://albums/</param><param name="field">album</param><param name="target">music</param></include>
+		<include content="Bald_SearchLibraryList"><param name="id">77</param><param name="kind">songs</param><param name="path">musicdb://songs/</param><param name="field">title</param><param name="target">music</param></include>
 		<include content="Bald_LiveSearchLists">
 			<param name="query">$INFO[Skin.String(Bald.SearchQuery)]</param>
 			<param name="channels_left">9100</param><param name="programmes_left">9100</param>
