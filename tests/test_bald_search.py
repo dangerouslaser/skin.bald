@@ -40,7 +40,10 @@ class SearchWindowTests(unittest.TestCase):
         for list_id, (kind, path, field) in LIBRARY.items():
             node = self.window.find(f".//control[@id='{list_id}']")
             with self.subTest(kind=kind):
-                content = node.findtext("content")
+                content_el = node.find("content")
+                expected_target = "music" if path.startswith("musicdb://") else "videos"
+                self.assertEqual(content_el.get("target"), expected_target)
+                content = content_el.text
                 base, rule = content.split("?xsp=", 1)
                 self.assertEqual(base, path)
                 self.assertEqual(json.loads(rule.replace(QUERY, "q")),
