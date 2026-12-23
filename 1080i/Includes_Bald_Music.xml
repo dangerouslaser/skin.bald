@@ -356,7 +356,9 @@
 	<variable name="Bald_NowPlayingStatus">
 		<value condition="Player.Paused + Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[112]$INFO[Playlist.Position(music), · , $LOCALIZE[31708] ]$INFO[Playlist.Length(music)]</value>
 		<value condition="Player.Paused">$LOCALIZE[112]</value>
-		<value condition="Integer.IsGreater(Playlist.Length(music),1)">$LOCALIZE[31634]$INFO[Playlist.Position(music), · , $LOCALIZE[31708] ]$INFO[Playlist.Length(music)]</value>
+		<value condition="MusicPlayer.Content(livetv) + Player.HasAudio + !Player.HasVideo">$LOCALIZE[31634]$INFO[VideoPlayer.ChannelName, · ]$INFO[VideoPlayer.ChannelNumberLabel, · ]</value>
+		<value>$LOCALIZE[31634]</value>
+		<value condition="Integer.IsGreater(Playlist.Length(music),1) + !MusicPlayer.Content(livetv)">$LOCALIZE[31634]$INFO[Playlist.Position(music), · , $LOCALIZE[31708] ]$INFO[Playlist.Length(music)]</value>
 		<value>$LOCALIZE[31634]</value>
 	</variable>
 	<!-- "Album · 1997 · Disc 2 · disc title" (the disc only on a multi-disc album). -->
@@ -431,7 +433,7 @@
 			<control type="group">
 				<left>736</left>
 				<control type="label"><top>214</top><width>1088</width><height>28</height><aligny>center</aligny><font>Bald_RowLabel</font><textcolor>bald_ink60</textcolor><label>$VAR[Bald_NowPlayingStatus]</label><include content="Bald_AnimInfoIn"><param name="delay">200</param></include></control>
-				<control type="label"><top>246</top><width>1088</width><height>104</height><aligny>center</aligny><font>Bald_InfoTitle</font><textcolor>bald_ink</textcolor><scroll>true</scroll><label>$INFO[Player.Title]</label><include content="Bald_AnimInfoIn"><param name="delay">260</param></include></control>
+				<control type="label"><top>246</top><width>1088</width><height>104</height><aligny>center</aligny><font>Bald_InfoTitle</font><textcolor>bald_ink</textcolor><scroll>true</scroll><label>$INFO[MusicPlayer.Title]</label><include content="Bald_AnimInfoIn"><param name="delay">260</param></include></control>
 				<control type="label"><top>356</top><width>1088</width><height>40</height><aligny>center</aligny><font>Bald_InfoTagline</font><textcolor>bald_ink80</textcolor><scroll>true</scroll><label>$INFO[MusicPlayer.Artist]</label><include content="Bald_AnimInfoIn"><param name="delay">300</param></include></control>
 				<control type="label"><top>404</top><width>1088</width><height>32</height><aligny>center</aligny><font>Bald_InfoMeta</font><textcolor>bald_ink70</textcolor><scroll>true</scroll><label>$VAR[Bald_NowPlayingAlbum]</label><include content="Bald_AnimInfoIn"><param name="delay">340</param></include></control>
 				<control type="label"><top>446</top><width>1088</width><height>26</height><aligny>center</aligny><font>Bald_InfoGenre</font><textcolor>bald_accent</textcolor><label>$INFO[MusicPlayer.Genre]</label><include content="Bald_AnimInfoIn"><param name="delay">380</param></include></control>
