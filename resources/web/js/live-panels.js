@@ -13,7 +13,10 @@
    luminance chart goes to the metadata tab and the events to the history tab
    (see js/dashboard.js).
 
-   Loaded after core.js, readings.js and live-remote.js.
+   Loaded after core.js, readings.js, live-chapters.js, live-remote.js,
+   live-details.js -- a title's facts, cast and rating shields, handed out
+   from here -- and live-charts.js, which draws the luminance chart and
+   fetches the history.
 
    A page opts in by putting <div id="live"></div> where the panels belong;
    the markup and the drawing are here, the styling is in live-panels.css.  It
@@ -30,14 +33,6 @@
      has it open on the metadata tab. */
   const pageState = "dashboard";
 
-  /* How much of the past the live buffer holds, in seconds.  It is what the
-     one-minute range draws; the longer ones come from the add-on, which has
-     been sampling since the film started. */
-  const HISTORY_SECONDS = 60;
-
-  /* How often a longer range is fetched again while it is on screen. */
-  const HISTORY_REFRESH = 5000;
-
   host.innerHTML =
     '<section class="card hero" id="nowCard">' +
       '<div class="art hidden" id="artBox"><img id="poster" alt=""></div>' +
@@ -45,6 +40,7 @@
         '<div class="badges" id="badges"></div>' +
         '<h1 id="title">—</h1>' +
         '<p class="meta" id="meta"></p>' +
+        '<p class="meta studio" id="studio"></p>' +
         '<p class="file mono hidden" id="file"></p>' +
         /* What the picture is and what the sound is, a row each -- the same
            badges the mobile app draws under its title. */
@@ -58,8 +54,18 @@
          leaves the column beside it. */
       '<div class="foot">' +
         '<div class="progress">' +
-          '<div class="track" id="track" role="slider" tabindex="0" ' +
-            'aria-valuemin="0" aria-valuemax="100"><i id="bar"></i></div>' +
+          /* Which chapter the position is in, over the bar it is marked on
+             (see js/live-chapters.js). */
+          '<div class="chapter-now hidden" id="chapterNow"></div>' +
+          '<div class="trackwrap">' +
+            '<div class="track" id="track" role="slider" tabindex="0" ' +
+              'aria-valuemin="0" aria-valuemax="100"><i id="bar"></i>' +
+              '<span class="chapter-dots hidden" id="chapterDots" aria-hidden="true"></span>' +
+            '</div>' +
+            /* Only what the label over the bar already says for the
+               chapter playing, so it is kept from a screen reader. */
+            '<span class="chapter-tip hidden" id="chapterTip" aria-hidden="true"></span>' +
+          '</div>' +
           /* Three readings under the bar, not two: how far the title has
              got, when it will be over by the clock on the wall, and how long
              it runs for.  The middle one is centred on the bar rather than on
@@ -74,11 +80,25 @@
             '<span id="tTotal">--:--</span>' +
           '</div>' +
         '</div>' +
-        '<div class="control-drawer" id="controlDrawer">' +
-          '<div class="control-body">' +
-            '<div class="transport hidden" id="transport"></div>' +
-            '<div class="tracks hidden" id="tracks"></div>' +
-          '</div>' +
+      '</div>' +
+    '</section>' +
+    /* The overview: a card that is nothing but its heading, and a key --
+       a press on it opens the playing title's details page (see
+       showDetails in js/marking.js), where what the title is about, who
+       is in it and what it has been given stand. */
+    '<button class="card plotopen hidden" id="plotCard" type="button">' +
+      '<span class="plotopentitle" id="plotTitle"></span>' +
+    '</button>' +
+    /* The remote, a card of its own under the overview as the app's player
+       card is: its heading with the key that folds it, and under that the
+       transport row and the track pickers.  Only while the add-on takes
+       orders (see update). */
+    '<section class="card playercard hidden" id="playerCard">' +
+      '<div class="panel-toggle playerhead" id="playerHead"><span id="playerTitle"></span></div>' +
+      '<div class="control-drawer" id="controlDrawer">' +
+        '<div class="control-body">' +
+          '<div class="transport hidden" id="transport"></div>' +
+          '<div class="tracks hidden" id="tracks"></div>' +
         '</div>' +
       '</div>' +
     '</section>' +
@@ -119,16 +139,29 @@
 
   const $ = (id) => document.getElementById(id);
 
+  /* Made before the remote, which asks it whether a tap was on a dot.  The
+     switch is the settings tab's, where the page has one. */
+  const chapters = BaldPIChapters.create({
+    track: $("track"), dots: $("chapterDots"), now: $("chapterNow"),
+    tip: $("chapterTip"), toggle: $("chapterMarks")
+  });
+  /* The key that folds the remote stands in the player card's heading, and
+     the whole heading folds it, as a card's heading does. */
   const remote = BaldPIRemote.create({
-    nowCard: $("nowCard"), drawer: $("controlDrawer"), transport: $("transport"),
-    tracks: $("tracks"), track: $("track"), bar: $("bar")
+    nowCard: $("playerHead"), drawer: $("controlDrawer"), transport: $("transport"),
+    tracks: $("tracks"), track: $("track"), bar: $("bar"), elapsed: $("tElapsed"),
+    chapters
   }, pageState);
   const uiIcon = BaldPIRemote.icon;
+  $("playerHead").addEventListener("click", (event) => {
+    if (!event.target.closest(".control-toggle")) $("controlToggle").click();
+  });
 
   const el = {
     nowCard: $("nowCard"), badges: $("badges"), title: $("title"),
-    meta: $("meta"), file: $("file"),
+    meta: $("meta"), studio: $("studio"), file: $("file"),
     pictureBadges: $("pictureBadges"), soundBadges: $("soundBadges"),
+    plotCard: $("plotCard"), playerCard: $("playerCard"),
     artBox: $("artBox"), poster: $("poster"),
     track: $("track"), bar: $("bar"), tElapsed: $("tElapsed"),
     tFinish: $("tFinish"), tFinishLabel: $("tFinishLabel"),
@@ -140,18 +173,23 @@
     eventsWrap: $("eventsWrap")
   };
 
-  let live = [];        /* {t, max, avg} for the last HISTORY_SECONDS       */
-  let past = null;      /* the add-on's own history, when a range needs it  */
-  let pastAt = 0;       /* when that arrived, to age it as time goes on     */
-  let pastSeq = -1;     /* the event count it was fetched at                */
-  let fetching = false;
-  let lastTry = 0;      /* when one was last attempted, failures included   */
-  let range = HISTORY_SECONDS;
   let posterTag = "";
   let finishLabel = "";  /* "Ends at", once Kodi's table has been asked      */
   let lastFinish = "";   /* the clock that label belongs in front of         */
   let idleFetched = false;  /* the ended title's events, asked for once      */
   let idleReset = false;    /* the panels have been put away once already    */
+  let plotWords = { film: "", episode: "", broadcast: "" };
+  let plotItem = null;      /* the library title the overview opens         */
+
+  /* The chart, and the history it fetches: the events and the count of
+     switches in each answer are drawn here (see js/live-charts.js). */
+  const charts = BaldPICharts.create(
+    { chartCard: el.chartCard, chart: el.chart, ranges: el.ranges },
+    (data) => {
+      renderEvents(data.events);
+      el.vSwitches.textContent = String(historySwitches(data) || 0);
+      el.eventsCard.classList.remove("hidden");
+    });
 
   BaldPI.bindDisclosure(el.tiles, pageState + ".metrics", false);
   /* The chart and the events arrive open: each is what a tab of its own is
@@ -176,6 +214,9 @@
     if (media.year) parts.push(media.year);
     if (media.genre) parts.push(media.genre);
     el.meta.textContent = parts.join("  ·  ");
+    /* Who made it, the first studio alone, on a line of its own under what
+       kind of film it is. */
+    el.studio.textContent = (media.studios || [])[0] || "";
 
     if (snapshot.filename) {
       el.file.textContent = snapshot.filename;
@@ -187,12 +228,19 @@
     renderArt(snapshot.art || {});
     renderBadges(snapshot);
     renderFormats(snapshot);
+    renderPlot(media, snapshot.title, !!snapshot.control, snapshot.art || {});
 
     const progress = (snapshot.metrics || {}).progress;
     const percent = (progress === null || progress === undefined) ? 0 : progress;
-    el.bar.style.width = percent + "%";
-    el.track.setAttribute("aria-valuenow", Math.round(percent));
-    el.tElapsed.textContent = snapshot.time || "--:--";
+    chapters.render(snapshot, percent);
+    /* A bar held by a pointer is the pointer's until it lets go (see dragTo
+       in js/live-remote.js): the reading five times a second would drag the
+       fill back out from under it. */
+    if (remote.held() === null) {
+      el.bar.style.width = percent + "%";
+      el.track.setAttribute("aria-valuenow", Math.round(percent));
+      el.tElapsed.textContent = snapshot.time || "--:--";
+    }
     el.tTotal.textContent = snapshot.duration || "--:--";
     renderFinish(snapshot.finish || "");
   }
@@ -217,6 +265,57 @@
     el.tFinishTime.textContent = finish;
     el.tFinish.classList.toggle("hidden", !finish);
   }
+
+  /* The overview opens the playing title's details.  For a title the
+     library holds they are the library's (see _serve_details in
+     web/routes.py) -- on a box that takes orders and whose shelf for the
+     title is on (see detailsOffered in js/dashboard.js), as the box hands
+     them out nowhere else.  For anything else -- a broadcast, a file the
+     library does not know, or a box that hands out no details -- they are
+     what the snapshot says of it: the plot, the ratings and the credits,
+     where it says any (see showSnapshotDetails in js/marking.js). */
+  function renderPlot(media, title, control, art) {
+    const item = media.item || {};
+    const known = control && (item.kind === "movie" || item.kind === "episode") && item.id > 0 &&
+      (!BaldPI.detailsOffered || BaldPI.detailsOffered(item.kind));
+    const playing = playingKey({ playing: true, title, media });
+    if (known) plotItem = { kind: item.kind, id: item.id, title, playing };
+    else plotItem = told(media) ? { kind: item.kind, title, media, art, playing } : null;
+    el.plotCard.classList.toggle("hidden", !plotItem);
+    renderPlotTitle();
+  }
+
+  /* Which title a snapshot says is playing, or null for none: one the
+     library holds by its id, anything else -- a broadcast, a loose file --
+     by its name.  The details opened from the overview are about that title
+     and close once it is no longer playing (see notePlaying in
+     js/marking.js). */
+  function playingKey(snapshot) {
+    if (!snapshot.playing) return null;
+    const item = (snapshot.media || {}).item || {};
+    return item.id > 0 ? item.kind + ":" + item.id : "title:" + (snapshot.title || "");
+  }
+
+  /* Whether the snapshot says anything a details page could show. */
+  function told(media) {
+    return !!(media.plot || "").trim() || BaldPIDetails.ratingBadges(media, BaldPI.T).length > 0 ||
+      ["directors", "writers", "cast"].some((key) => (media[key] || []).length > 0);
+  }
+
+  /* Named for what is playing: a film, an episode, or a live channel's
+     programme. */
+  function renderPlotTitle() {
+    const kind = plotItem?.kind;
+    $("plotTitle").textContent = kind === "episode" ? plotWords.episode
+      : kind === "broadcast" ? plotWords.broadcast : plotWords.film;
+  }
+
+  /* A press on it opens the title's details, where the page has them. */
+  el.plotCard.addEventListener("click", () => {
+    if (!plotItem) return;
+    const open = plotItem.media ? BaldPI.openSnapshotDetails : BaldPI.openDetails;
+    if (open) open(plotItem);
+  });
 
   /* The poster is fetched once per film: the add-on sends a tag that changes
      only when the picture does, and it hangs on the address, so the browser
@@ -313,6 +412,7 @@
   function renderTiles(metrics, session) {
     el.tiles.classList.remove("hidden");
     const totals = session || {};
+    const past = charts.history();
     const fetchedTotal = past && past.seq === totals.seq
       ? historySwitches(past) : null;
     el.vSwitches.textContent = String(fetchedTotal === null
@@ -418,269 +518,13 @@
     markMore();
   }
 
-  /* --- the charts ------------------------------------------------------- */
-
-  /* Luminance spans four decades, from a black frame to a specular highlight,
-     so the y axis is logarithmic: a linear one would flatten everything below
-     a hundred nits into the baseline. */
-  const MIN_NITS = 0.01;
-  const MAX_NITS = 10000;
-  const logScale = (value) => {
-    const clamped = Math.min(MAX_NITS, Math.max(MIN_NITS, value));
-    return (Math.log10(clamped) - Math.log10(MIN_NITS)) /
-           (Math.log10(MAX_NITS) - Math.log10(MIN_NITS));
-  };
-
-  /* Every chart on the page reads the same range buttons.  There is one
-     chart, the luminance one on the metadata tab. */
-  const rangeBars = [];
-
-  function buildRanges(container) {
-    if (container.dataset.built) return;
-    container.dataset.built = "1";
-    rangeBars.push(container);
-    const spans = [[60, "range_1m"], [600, "range_10m"], [0, "range_all"]];
-    for (const [seconds, key] of spans) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "range";
-      button.dataset.range = String(seconds);
-      button.dataset.key = key;
-      button.textContent = BaldPI.T[key] || key;
-      button.addEventListener("click", () => {
-        range = seconds;
-        markRange();
-        if (seconds !== HISTORY_SECONDS) fetchHistory(true);
-        drawCharts();
-      });
-      container.append(button);
-    }
-    markRange();
-  }
-
-  function markRange() {
-    for (const bar of rangeBars) {
-      for (const button of bar.children) {
-        button.classList.toggle("on", Number(button.dataset.range) === range);
-      }
-    }
-  }
-
-  /* The add-on has been sampling since the film started, so a page that opens
-     halfway through asks for what it missed instead of drawing from the moment
-     it arrived.  Fetched on connect, again whenever the event count moves, and
-     on a slow tick while a long range is on screen. */
-  function fetchHistory(force) {
-    const now = Date.now();
-    if (fetching) return;
-    /* Never faster than once a second, however urgent the reason: a fetch
-       that keeps failing leaves the event count unmatched, and every snapshot
-       after it would otherwise be a fresh reason to try again. */
-    if (now - lastTry < 1000) return;
-    if (!force && now - pastAt < HISTORY_REFRESH) return;
-    lastTry = now;
-    fetching = true;
-    BaldPI.getJSON("/api/history").then((data) => {
-      past = data;
-      pastAt = Date.now();
-      pastSeq = data.seq;
-      renderEvents(data.events);
-      el.vSwitches.textContent = String(historySwitches(data) || 0);
-      el.eventsCard.classList.remove("hidden");
-      drawCharts();
-    }).catch(() => { /* the stream's own retry reports an outage */ })
-      .finally(() => { fetching = false; });
-  }
-
-  /* Both luminance sources reduced to the same shape: how long ago, and what
-     was read.  A sample without the required L1 value is left out rather than
-     drawn as zero, which keeps non-Dolby-Vision titles out of this chart. */
-  function series(required) {
-    const now = Date.now() / 1000;
-    const known = (value) => value !== null && value !== undefined;
-    if (range === HISTORY_SECONDS) {
-      const points = [];
-      for (const point of live) {
-        if (!known(point[required])) continue;
-        points.push({
-          age: now - point.t, max: point.max, avg: point.avg
-        });
-      }
-      return points;
-    }
-    if (!past || !past.t || !past.t.length) return [];
-    /* The add-on counts from the start of the film and the page from the
-       moment the answer arrived; the drift is what puts the two on one axis. */
-    const drift = now - pastAt / 1000;
-    const points = [];
-    for (let index = 0; index < past.t.length; index++) {
-      const column = past[required];
-      if (!column || !known(column[index])) continue;
-      points.push({
-        age: (past.now - past.t[index]) + drift,
-        max: past.max[index],
-        avg: known(past.avg[index]) ? past.avg[index] : past.max[index]
-      });
-    }
-    return points;
-  }
-
-  /* --- what each page charts -------------------------------------------- */
-
-  /* One live L1 sample per metadata snapshot. */
-  function recordSample(metrics) {
-    const l1 = metrics.l1 || {};
-    live.push({
-      t: Date.now() / 1000,
-      max: (l1.max === null || l1.max === undefined) ? null : l1.max,
-      avg: (l1.avg === null || l1.avg === undefined) ? l1.max : l1.avg
-    });
-    const now = Date.now() / 1000;
-    while (live.length && now - live[0].t > HISTORY_SECONDS) live.shift();
-  }
-
-  function renderCharts(metrics) {
-    recordSample(metrics);
-
-    /* The luminance chart needs an RPU to read. */
-    const l1 = metrics.l1 || {};
-    const has = l1.max !== null && l1.max !== undefined;
-    if (!has) {
-      el.chartCard.classList.add("hidden");
-      return;
-    }
-    el.chartCard.classList.remove("hidden");
-    buildRanges(el.ranges);
-
-    if (range !== HISTORY_SECONDS) fetchHistory(false);
-    drawCharts();
-  }
-
-  /* --- drawing ----------------------------------------------------------- */
-
-  /* The canvas sized to its box and the theme's palette read off it.  Read off
-     the canvas rather than off <html>: custom properties inherit, so this is
-     the theme's palette on every theme -- and the film's own accent on the
-     adaptive one, where the card the chart sits in has taken the poster's
-     colour (see css/theme.css). */
-  function prepare(canvas) {
-    const ratio = window.devicePixelRatio || 1;
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    if (!width || !height) return null;
-    if (canvas.width !== Math.round(width * ratio) ||
-        canvas.height !== Math.round(height * ratio)) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-    }
-    const ctx = canvas.getContext("2d");
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-
-    const style = getComputedStyle(canvas);
-    const colour = (name, fallback) =>
-      style.getPropertyValue(name).trim() || fallback;
-    return {
-      ctx, width, height,
-      accent:  colour("--accent", "#4fc3f7"),
-      accent2: colour("--accent-2", "#82b1ff"),
-      line:    colour("--line", "#242c36"),
-      dim:     colour("--dim", "#5d6875")
-    };
-  }
-
-  /* How far back the drawing goes: whichever range is on, and for the whole
-     title as far back as the samples themselves. */
-  function windowFor(points) {
-    return range || Math.max(HISTORY_SECONDS, points[0].age);
-  }
-
-  function trace(ctx, points, x, y, key, colour, thickness, dash) {
-    ctx.setLineDash(dash || []);
-    ctx.beginPath();
-    points.forEach((point, index) => {
-      const px = x(point.age), py = y(point[key]);
-      index === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-    });
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = thickness;
-    ctx.lineJoin = "round";
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  /* An area under a trace, fading out towards the floor. */
-  function area(ctx, points, x, y, key, colour, floor, alpha) {
-    ctx.beginPath();
-    ctx.moveTo(x(points[0].age), floor);
-    for (const point of points) ctx.lineTo(x(point.age), y(point[key]));
-    ctx.lineTo(x(points[points.length - 1].age), floor);
-    ctx.closePath();
-    const fill = ctx.createLinearGradient(0, y(Infinity), 0, floor);
-    fill.addColorStop(0, colour);
-    fill.addColorStop(1, "transparent");
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  /* A chart on a tab that is not in front has no size, and prepare() leaves
-     it alone; the tab draws it again when it comes forward (see draw). */
-  function drawCharts() {
-    drawLuminance();
-  }
-
-  function drawLuminance() {
-    const set = prepare(el.chart);
-    if (!set) return;
-    const { ctx, width, height } = set;
-
-    const padLeft = 34, padRight = 6, padTop = 8, padBottom = 6;
-    const plotW = width - padLeft - padRight;
-    const plotH = height - padTop - padBottom;
-    const y = (nits) => padTop + plotH * (1 - logScale(nits));
-
-    /* Gridlines, one per decade. */
-    ctx.strokeStyle = set.line;
-    ctx.fillStyle = set.dim;
-    ctx.lineWidth = 1;
-    ctx.font = "10px ui-monospace, monospace";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    for (const tick of [0.1, 1, 10, 100, 1000, 10000]) {
-      const ty = Math.round(y(tick)) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(padLeft, ty);
-      ctx.lineTo(width - padRight, ty);
-      ctx.stroke();
-      ctx.fillText(tick >= 1000 ? (tick / 1000) + "k" : String(tick), padLeft - 6, ty);
-    }
-
-    const points = series("max");
-    if (points.length < 2) return;
-    const span = windowFor(points);
-    const x = (age) => padLeft + plotW * (1 - Math.min(1, age / span));
-
-    /* Peak, as an area down to the floor.  The min of an L1 block sits near
-       zero on almost every frame, so a min-max band would be full height and
-       say nothing; the peak against the average is where the grade shows. */
-    area(ctx, points, x, y, "max", set.accent, padTop + plotH, 0.28);
-    /* The peak is the solid line the fill belongs to; the average is dashed, so
-       the two never read as one band even where they run close together. */
-    trace(ctx, points, x, y, "max", set.accent, 1.7);
-    trace(ctx, points, x, y, "avg", set.accent2, 1.5, [4, 3]);
-  }
-
-  /* The charts' colours come from the card they are drawn in, which the
-     adaptive theme repaints from the poster.  A canvas cannot notice that on
-     its own, so js/cover-tint.js says when it has happened. */
-  document.addEventListener("baldpi-tint", () => drawCharts());
-
   let resizeTimer = 0;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(drawCharts, 120);
+    resizeTimer = setTimeout(() => {
+      charts.draw();
+      chapters.relayout();
+    }, 120);
   });
 
   /* --- what a page calls ------------------------------------------------ */
@@ -690,6 +534,10 @@
     /* The bar may already be drawn by the time the words for it arrive; the
        reading is there either way, and this puts the label in front of it. */
     renderFinish(lastFinish);
+    plotWords = { film: T.plot, episode: T.plot_episode, broadcast: T.plot_broadcast };
+    renderPlotTitle();
+    $("playerTitle").textContent = T.player;
+    el.plotCard.title = T.details;
     $("tilesTitle").textContent = T.metrics;
     $("kSwitches").textContent = T.switches;
     $("kWarnings").textContent = T.warnings;
@@ -705,13 +553,10 @@
     $("legendAvg").textContent = T.average;
     $("chartScale").textContent = "nits · log";
     $("eventsTitle").textContent = T.events;
-    for (const bar of rangeBars) {
-      for (const button of bar.children) {
-        button.textContent = T[button.dataset.key] || button.dataset.key;
-      }
-    }
+    charts.strings(T);
     /* History can beat /api/hello on a fresh page.  Redraw it once localized
        strings arrive so fallbacks used for that first frame do not remain. */
+    const past = charts.history();
     if (past && past.events) renderEvents(past.events);
     /* And so can the first snapshot, which is what builds the transport row
        and the track pickers.  The buttons are renamed in place; the pickers
@@ -719,6 +564,7 @@
        next snapshot builds them again (see renderTracks in
        js/live-remote.js). */
     remote.strings(T);
+    chapters.strings();
   }
 
   /* Everything the panels show comes out of one snapshot, and a snapshot that
@@ -732,14 +578,15 @@
          page is a wall of several hundred posters. */
       if (!idleReset) {
         idleReset = true;
-        const cards = [el.nowCard, el.tiles, el.chartCard];
+        const cards = [el.nowCard, el.plotCard, el.playerCard, el.tiles, el.chartCard];
         for (const node of cards) node.classList.add("hidden");
-        live = [];
+        charts.clear();
         posterTag = "";
         renderFinish("");
         fpsShown = null;
         setFpsTrend(0);
         remote.reset();
+        chapters.reset();
       }
       /* The title that has just ended keeps its samples and its events for a
          while (see SessionLog.end in web/session.py).  While it does, the
@@ -748,36 +595,38 @@
       const last = snapshot && snapshot.last;
       if (!last || !last.events) {
         el.eventsCard.classList.add("hidden");
-        past = null;
-        pastSeq = -1;
+        charts.forget();
         idleFetched = false;
         return;
       }
       if (!idleFetched) {
         idleFetched = true;
-        fetchHistory(true);
+        charts.fetch(true);
       }
       return;
     }
     idleFetched = false;
     idleReset = false;
     el.nowCard.classList.remove("hidden");
+    el.playerCard.classList.toggle("hidden", !snapshot.control);
     renderNow(snapshot);
     remote.render(snapshot);
     renderTiles(snapshot.metrics || {}, snapshot.session);
-    renderCharts(snapshot.metrics || {});
+    charts.render(snapshot.metrics || {});
 
     /* The event list travels apart from the snapshot -- it would otherwise be
        sent five times a second to say nothing.  The count in the summary is
        what says there is something new to fetch. */
     const session = snapshot.session || {};
-    if (session.seq !== undefined && session.seq !== pastSeq) fetchHistory(true);
+    if (session.seq !== undefined && session.seq !== charts.seq()) charts.fetch(true);
   }
 
   /* The event list as something other than a page can print: the report on
      the dashboard writes the same entries into plain text (see buildReport in
-     js/dashboard.js), and the history they come from is fetched here. */
+     js/dashboard.js), and the history they come from is fetched for the
+     chart (see js/live-charts.js). */
   function events() {
+    const past = charts.history();
     return ((past && past.events) || []).map((entry) => {
       const trend = eventTrend(entry);
       return {
@@ -790,27 +639,23 @@
     });
   }
 
-  /* The highest L1 peak in the samples the page holds, or null where the
-     source carried no luminance to sample. */
-  function peak() {
-    const column = (past && past.max) || [];
-    let highest = null;
-    for (const value of column) {
-      if (value === null || value === undefined) continue;
-      if (highest === null || value > highest) highest = value;
-    }
-    return highest;
-  }
 
   /* Everything here that is measured rather than styled, measured again: a
      tab that has just come forward was laid out at no size at all while it
      was away, so its chart was never drawn and its event list never knew
      whether there was more of it (see the tabs in js/dashboard.js). */
   function draw() {
-    drawCharts();
+    charts.draw();
     markMore();
+    chapters.relayout();
   }
 
-  window.BaldPI.panels = { strings, update, events, peak, draw };
+  window.BaldPI.panels = {
+    strings, update, events, peak: charts.peak, draw, playingKey,
+    shields: BaldPIDetails.shields, ratingGroups: BaldPIDetails.ratingGroups,
+    facts: (credits) => BaldPIDetails.factNodes(credits, BaldPI.T),
+    cast: (credits) => BaldPIDetails.castParts(credits, BaldPI.T),
+    related: (found, open) => BaldPIDetails.relatedParts(found, BaldPI.T, open)
+  };
 
 })();

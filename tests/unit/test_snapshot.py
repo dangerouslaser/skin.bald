@@ -27,6 +27,12 @@ PLAYING = {
     "Player.FinishTime": "22:15", "Player.Progress": "8.3",
     "System.CPUTemperature": "55 °C", "VideoPlayer.VideoCodec": "hevc",
     "VideoPlayer.Year": "2021", "VideoPlayer.Genre": "Drama",
+    "VideoPlayer.Tagline": "One night.", "VideoPlayer.Plot": "Somebody does something.",
+    "VideoPlayer.Director": "Somebody / Somebody Else", "VideoPlayer.Studio": "A Studio / Another",
+    "VideoPlayer.Cast": "\n".join(f"Actor {n}" for n in range(1, 25)),
+    "VideoPlayer.CastAndRole": "\n".join(
+        f"Actor {n} #20347 Role {n}" if n != 2 else "Actor 2" for n in range(1, 25)),
+    "VideoPlayer.Writer": "One Writer / Two Writers",
 }
 
 
@@ -60,12 +66,45 @@ def test_a_playing_title():
     assert shot["metrics"]["frame"] == {"w": 3840, "h": 2160}
     assert shot["metrics"]["cpu_temp"] == 55.0 and shot["metrics"]["progress"] == 8.3
     assert shot["media"]["year"] == "2021" and shot["media"]["genre"] == "Drama"
+    assert shot["media"]["tagline"] == "One night."
+    assert shot["media"]["plot"] == "Somebody does something."
+    # Who made it, as names; every genre, director and writer and the cast's
+    # first twenty, said to have more, with who each played.
+    assert shot["media"]["genres"] == ["Drama"]
+    assert shot["media"]["writers"] == ["One Writer", "Two Writers"]
+    assert shot["media"]["roles"][:3] == ["Role 1", "", "Role 3"]
+    assert len(shot["media"]["roles"]) == 20
+    assert shot["media"]["directors"] == ["Somebody", "Somebody Else"]
+    assert "directors_more" not in shot["media"]
+    assert shot["media"]["studios"] == ["A Studio"]
+    assert "studios_more" not in shot["media"]
+    assert shot["media"]["cast"] == [f"Actor {n}" for n in range(1, 21)]
+    assert shot["media"]["cast_more"] is True
     assert shot["controls"] == {}
     ids = [group["id"] for group in shot["groups"]]
     assert ids[0] == "video" and len(ids) == len(set(ids))
     for group in shot["groups"]:
         for row in group["rows"]:
             assert row["value"]                       # empty readings read N/A
+
+
+def test_roles_are_read_in_kodis_own_word_for_as(monkeypatch):
+    monkeypatch.setattr(xbmc, "getLocalizedString", lambda string_id: "als")
+    play(**{"VideoPlayer.Cast": "Wesley Snipes\nKris Kristofferson",
+            "VideoPlayer.CastAndRole": "Wesley Snipes als Blade\nKris Kristofferson als Whistler"})
+    assert SnapshotBuilder().build()["media"]["roles"] == ["Blade", "Whistler"]
+    # A Kodi that has no word for it is read as English.
+    monkeypatch.setattr(xbmc, "getLocalizedString", lambda string_id: "")
+    play(**{"VideoPlayer.Cast": "Wesley Snipes\nKris Kristofferson",
+            "VideoPlayer.CastAndRole": "Wesley Snipes as Blade"})
+    assert SnapshotBuilder().build()["media"]["roles"] == ["Blade", ""]
+
+
+def test_the_genre_is_cut_to_its_first_two():
+    play(**{"VideoPlayer.Genre": "[B]Action[/B] / Adventure / Drama"})
+    assert SnapshotBuilder().build()["media"]["genre"] == "Action / Adventure"
+    play(**{"VideoPlayer.Genre": ""})
+    assert SnapshotBuilder().build()["media"]["genre"] == ""
 
 
 def test_the_filename_respects_its_setting():
@@ -107,6 +146,248 @@ def test_controls_when_allowed(monkeypatch):
     assert builder.build(control=True)["controls"] == {"volume": 50}
     builder.build(control=True)                      # within the static interval
     assert asked == [1]
+
+
+CHAPTERS = [
+    {"index": 1, "start": 0, "at": 0.0, "time": "00:00:00", "name": "Opening"},
+    {"index": 2, "start": 300, "at": 4.167, "time": "00:05:00", "name": ""},
+    {"index": 3, "start": 3600, "at": 50.0, "time": "01:00:00", "name": "Finale"},
+]
+
+
+@pytest.fixture
+def chapters(monkeypatch):
+    """Kodi's chapters for whatever plays; records the lengths asked for."""
+    asked = []
+    found = list(CHAPTERS)
+    monkeypatch.setattr(snapshot, "chapter_list", lambda duration: asked.append(duration) or list(found))
+    return asked, found
+
+
+def test_chapters_travel_without_control(chapters):
+    play()
+    shot = SnapshotBuilder().build(control=False)
+    assert shot["chapters"] == CHAPTERS and shot["chapter"] == 2
+    assert chapters[0] == ["02:00:00"]
+
+
+def test_chapters_are_read_once_per_title(chapters, monkeypatch):
+    asked, _found = chapters
+    play()
+    builder = SnapshotBuilder()
+    builder.build()
+    monkeypatch.setattr(builder, "STATIC_INTERVAL", 0.0)
+    builder.build()                                  # same title, chapters known
+    assert asked == ["02:00:00"]
+    play(**{"Player.Filename": "Next.mkv", "Player.Duration": "45:00"})
+    assert builder.build()["chapter"] == 2
+    assert asked == ["02:00:00", "45:00"]
+
+
+def test_chapters_are_asked_for_again_while_there_are_none(chapters, monkeypatch):
+    asked, found = chapters
+    found.clear()
+    play()
+    builder = SnapshotBuilder()
+    assert builder.build()["chapters"] == []
+    builder.build()                                  # within the static interval
+    assert len(asked) == 1
+    monkeypatch.setattr(builder, "STATIC_INTERVAL", 0.0)
+    found.extend(CHAPTERS)
+    assert builder.build()["chapters"] == CHAPTERS
+    assert len(asked) == 2
+
+
+@pytest.fixture
+def rated(monkeypatch):
+    """The ratings Kodi gives whatever plays; None while it cannot say yet."""
+    asked = []
+    given = {"found": {"ratings": [{"source": "imdb", "rating": 8.5, "votes": 10}],
+                       "mpaa": "FSK 12", "age": "fsk12", "age_level": "12",
+                       "userrating": 9, "top250": 27,
+                       "awards": [{"award": "oscar", "won": ["Best Picture (1995)"], "nominated": 6}],
+                       "ids": {"imdb": "tt0111161"}, "item": {"kind": "movie", "id": 12}}}
+    monkeypatch.setattr(snapshot, "playing_ratings", lambda: asked.append(1) or given["found"])
+    return asked, given
+
+
+def test_the_ratings_travel_in_the_media_block(rated):
+    play()
+    media = SnapshotBuilder().build()["media"]
+    assert media["ratings"] == [{"source": "imdb", "rating": 8.5, "votes": 10}]
+    assert (media["mpaa"], media["age"], media["age_level"]) == ("FSK 12", "fsk12", "12")
+    assert (media["userrating"], media["top250"]) == (9, 27)
+    assert media["awards"] == [{"award": "oscar", "won": ["Best Picture (1995)"], "nominated": 6}]
+    # Which library title it is, for the page to open its details by.
+    assert media["item"] == {"kind": "movie", "id": 12}
+
+
+def test_a_live_channel_is_a_broadcast_and_a_library_title_stays_one(rated):
+    play()
+    xbmc.CONDITIONS["PVR.IsPlayingTV"] = True
+    # A title the library holds is that title, whatever plays it.
+    assert SnapshotBuilder().build()["media"]["item"] == {"kind": "movie", "id": 12}
+    _, given = rated
+    given["found"] = dict(given["found"], item={})
+    # Anything else on a live channel is a broadcast, for the overview to be
+    # named so; anything else again is nothing the page can name.
+    assert SnapshotBuilder().build()["media"]["item"] == {"kind": "broadcast"}
+    xbmc.CONDITIONS["PVR.IsPlayingTV"] = False
+    assert SnapshotBuilder().build()["media"]["item"] == {}
+
+
+def test_mdblist_ratings_lie_over_the_librarys_and_the_ids_stay_behind(rated, monkeypatch):
+    asked = []
+
+    def over(ratings, key):
+        asked.append(ratings["ids"])
+        merged = ratings.copy()
+        merged["ratings"] = [{"source": "letterboxd", "rating": 8.0, "votes": 3}]
+        return merged
+
+    monkeypatch.setattr(snapshot, "with_mdblist", over)
+    play()
+    media = SnapshotBuilder().build()["media"]
+    assert media["ratings"] == [{"source": "letterboxd", "rating": 8.0, "votes": 3}]
+    assert "ids" not in media
+    assert asked == [{"imdb": "tt0111161"}]
+
+
+def test_what_the_ratings_can_be_asked_for_by_is_logged_once_a_title(rated, monkeypatch):
+    import xbmc
+    monkeypatch.setattr(snapshot, "api_key", lambda: "KEY")
+    monkeypatch.setattr(snapshot, "whatson_key", lambda: "")
+    play()
+    builder = SnapshotBuilder()
+    builder.build()
+    builder.build()
+    told = [line for _level, line in xbmc.LOG if "Ratings of the playing title" in line]
+    assert told == ["BaldPI [web]: Ratings of the playing title: ids imdb tt0111161; "
+                    "the library's: imdb; MDBList key given, WhatsOn key empty"]
+    _asked, given = rated
+    given["found"] = {**given["found"], "ids": {}, "ratings": []}
+    monkeypatch.setattr(snapshot, "api_key", lambda: "")
+    monkeypatch.setattr(builder, "STATIC_INTERVAL", 0.0)
+    monkeypatch.setattr(snapshot, "whatson_key", lambda: "WKEY")
+    play(**{"Player.Filename": "Next.mkv"})
+    builder.build()
+    assert xbmc.LOG[-1][1].endswith(
+        "ids none; the library's: none; MDBList key empty, WhatsOn key given")
+
+
+def test_the_ratings_are_read_once_per_title_and_not_for_the_session_pass(rated, monkeypatch):
+    asked, _given = rated
+    play()
+    builder = SnapshotBuilder()
+    assert builder.build(detail=False) is None       # nobody watching: no JSON-RPC
+    assert asked == []
+    builder.build()
+    monkeypatch.setattr(builder, "STATIC_INTERVAL", 0.0)
+    builder.build()                                  # same title, Kodi could say
+    assert len(asked) == 1
+    play(**{"Player.Filename": "Next.mkv"})
+    builder.build()
+    assert len(asked) == 2
+
+
+def test_the_mdblist_key_is_read_once_a_static_interval(rated, monkeypatch):
+    read, given = [], []
+    monkeypatch.setattr(snapshot, "api_key", lambda: read.append(1) or "KEY")
+
+    def over(ratings, key):
+        given.append(key)
+        return ratings
+
+    monkeypatch.setattr(snapshot, "with_mdblist", over)
+    play()
+    builder = SnapshotBuilder()
+    builder.build()
+    builder.build()
+    assert len(read) == 1 and given == ["KEY", "KEY"]
+    # A key given mid-film is read again on the next interval, the same
+    # title still playing.
+    monkeypatch.setattr(builder, "STATIC_INTERVAL", 0.0)
+    builder.build()
+    assert len(read) == 2
+
+
+@pytest.fixture
+def whatson(rated, monkeypatch):
+    """WhatsOn's filling in, and whether MDBList's answer is on its way."""
+    filled, state = [], {"key": "", "asking": False}
+    monkeypatch.setattr(snapshot, "whatson_key", lambda: state["key"])
+    monkeypatch.setattr(snapshot, "asking", lambda key, ids: state["asking"])
+
+    def fill(ratings, key):
+        filled.append((ratings["ids"], key))
+        merged = ratings.copy()
+        merged["ratings"] = [*ratings["ratings"], {"source": "popcorn", "rating": 8.5, "votes": 1}]
+        return merged
+
+    monkeypatch.setattr(snapshot, "with_whatson", fill)
+    return filled, state
+
+
+def test_whatson_fills_in_once_mdblists_answer_is_in(whatson, monkeypatch):
+    filled, state = whatson
+    play()
+    builder = SnapshotBuilder()
+    monkeypatch.setattr(builder, "STATIC_INTERVAL", 0.0)
+    state["asking"] = True
+    assert [entry["source"] for entry in builder.build()["media"]["ratings"]] == ["imdb"]
+    assert filled == []
+    state["asking"] = False
+    assert [entry["source"] for entry in builder.build()["media"]["ratings"]] == [
+        "imdb", "popcorn"]
+    assert filled == [({"imdb": "tt0111161"}, "")]
+
+
+def test_whatson_is_asked_with_the_key_given(whatson):
+    filled, state = whatson
+    state["key"] = "WKEY"
+    play()
+    SnapshotBuilder().build()
+    assert filled == [({"imdb": "tt0111161"}, "WKEY")]
+
+
+def test_the_ratings_are_asked_for_again_while_kodi_cannot_say(rated, monkeypatch):
+    asked, given = rated
+    found = given["found"]
+    given["found"] = None
+    play()
+    builder = SnapshotBuilder()
+    assert builder.build()["media"]["ratings"] == []
+    builder.build()                                  # within the static interval
+    assert len(asked) == 1
+    monkeypatch.setattr(builder, "STATIC_INTERVAL", 0.0)
+    given["found"] = found
+    assert builder.build()["media"]["mpaa"] == "FSK 12"
+    builder.build()                                  # known now: not asked again
+    assert len(asked) == 2
+
+
+def test_the_ratings_are_dropped_when_playback_ends(rated):
+    asked, _given = rated
+    play()
+    builder = SnapshotBuilder()
+    builder.build()
+    xbmc.CONDITIONS["Player.HasVideo"] = False
+    builder.build()
+    play()
+    builder.build()                                  # the same film again
+    assert len(asked) == 2
+
+
+def test_chapters_are_dropped_when_playback_ends(chapters):
+    asked, _found = chapters
+    play()
+    builder = SnapshotBuilder()
+    builder.build()
+    xbmc.CONDITIONS["Player.HasVideo"] = False
+    assert "chapters" not in builder.build()
+    play()
+    builder.build()                                  # the same film again
+    assert len(asked) == 2
 
 
 @pytest.fixture

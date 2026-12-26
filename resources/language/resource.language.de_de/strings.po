@@ -1004,16 +1004,16 @@ msgid "In / drop / out"
 msgstr "In / Drop / Out"
 
 msgctxt "#32249"
-msgid "Processor"
-msgstr "Prozessor"
+msgid "CPU cores"
+msgstr "CPU Kerne"
 
 msgctxt "#32250"
 msgid "Temperature"
 msgstr "Temperatur"
 
 msgctxt "#32251"
-msgid "Memory usage"
-msgstr "Speichernutzung"
+msgid "CPU / RAM"
+msgstr "CPU / RAM"
 
 msgctxt "#32252"
 msgid "Player cache"
@@ -1470,3 +1470,507 @@ msgstr "%s h"
 msgctxt "#32365"
 msgid "Dolby Vision"
 msgstr "Dolby Vision"
+
+msgctxt "#32366"
+msgid "Chapter %s"
+msgstr "Kapitel %s"
+
+msgctxt "#32367"
+msgid "Chapter %s of %s"
+msgstr "Kapitel %s von %s"
+
+msgctxt "#32368"
+msgid "Progress bar"
+msgstr "Fortschrittsbalken"
+
+msgctxt "#32369"
+msgid "Show chapter markers"
+msgstr "Kapitelmarken anzeigen"
+
+msgctxt "#32370"
+msgid "About the film"
+msgstr "Über den Film"
+
+msgctxt "#32372"
+msgid "My rating"
+msgstr "Eigene Bewertung"
+
+msgctxt "#32373"
+msgid "Top 250 · #%s"
+msgstr "Top 250 · Platz %s"
+
+msgctxt "#32378"
+msgid "Cast"
+msgstr "Darsteller"
+
+msgctxt "#32383"
+msgid "Ratings"
+msgstr "Bewertungen"
+
+msgctxt "#32384"
+msgid "MDBList API key"
+msgstr "MDBList-API-Schlüssel"
+
+msgctxt "#32385"
+msgid "With a free key from mdblist.com (Preferences → API), the overview card shows the ratings MDBList gathers for a film: IMDb, TMDb, Trakt, Letterboxd, Rotten Tomatoes, Metacritic and more. To ask, the film's IMDb or TMDb id is sent to MDBList. Left empty, the card shows the ratings Kodi's library holds."
+msgstr "Mit einem kostenlosen Schlüssel von mdblist.com (Preferences → API) zeigt die Überblick-Karte für einen Film die Bewertungen, die MDBList sammelt: IMDb, TMDb, Trakt, Letterboxd, Rotten Tomatoes, Metacritic und mehr. Dafür wird die IMDb- oder TMDb-ID des Films an MDBList geschickt. Leer gelassen zeigt die Karte die Bewertungen aus Kodis Mediathek."
+
+msgctxt "#32386"
+msgid "Director"
+msgstr "Regisseur"
+
+msgctxt "#32387"
+msgid "WhatsOn API key (optional)"
+msgstr "WhatsOn-API-Schlüssel (optional)"
+
+msgctxt "#32388"
+msgid "For every film, the overview card asks WhatsOn (whatson-api.onrender.com, free for non-commercial use) whether Rotten Tomatoes certified it: a seal on the Tomatometer for Certified Fresh, on the Popcornmeter for Verified Hot. Where neither MDBList nor the library has one of the two ratings, WhatsOn's is shown. Without a key WhatsOn answers 40 times an hour and 200 times a day; with a free key from its author (pierrevano.github.io), 200 times an hour and 1,000 a day. To ask, the film's IMDb or TMDb id is sent to WhatsOn, once per film."
+msgstr "Für jeden Film fragt die Überblick-Karte WhatsOn (whatson-api.onrender.com, kostenlos für nicht-kommerzielle Nutzung), ob Rotten Tomatoes ihn ausgezeichnet hat: ein Siegel am Tomatometer für „Certified Fresh“, am Popcornmeter für „Verified Hot“. Fehlt eine der beiden Bewertungen bei MDBList und in der Mediathek, wird die von WhatsOn gezeigt. Ohne Schlüssel antwortet WhatsOn 40-mal pro Stunde und 200-mal pro Tag, mit einem kostenlosen Schlüssel vom Betreiber (pierrevano.github.io) 200-mal pro Stunde und 1.000-mal pro Tag. Dafür wird die IMDb- oder TMDb-ID des Films an WhatsOn geschickt, einmal pro Film."
+
+msgctxt "#32389"
+msgid "%s won"
+msgstr "%s gewonnen"
+
+msgctxt "#32390"
+msgid "%s nominated"
+msgstr "%s nominiert"
+
+msgctxt "#32391"
+msgid "Audio offset"
+msgstr "Audioversatz"
+
+msgctxt "#32392"
+msgid "Subtitle offset"
+msgstr "Untertitelversatz"
+
+msgctxt "#32394"
+msgid "Reset to 0"
+msgstr "Auf 0 zurücksetzen"
+
+msgctxt "#32395"
+msgid "Sort by"
+msgstr "Sortieren nach"
+
+msgctxt "#32396"
+msgid "Title"
+msgstr "Titel"
+
+msgctxt "#32397"
+msgid "Year"
+msgstr "Jahr"
+
+msgctxt "#32398"
+msgid "Rating"
+msgstr "Bewertung"
+
+msgctxt "#32399"
+msgid "Date added"
+msgstr "Hinzugefügt"
+
+msgctxt "#32400"
+msgid "Runtime"
+msgstr "Laufzeit"
+
+msgctxt "#32401"
+msgid "All genres"
+msgstr "Alle Genres"
+
+msgctxt "#32402"
+msgid "All picture formats"
+msgstr "Alle Bildformate"
+
+msgctxt "#32403"
+msgid "All resolutions"
+msgstr "Alle Auflösungen"
+
+msgctxt "#32404"
+msgid "All audio formats"
+msgstr "Alle Tonformate"
+
+msgctxt "#32405"
+msgid "Next up"
+msgstr "Als Nächstes"
+
+msgctxt "#32406"
+msgid "Details"
+msgstr "Details"
+
+msgctxt "#32407"
+msgid "Writer"
+msgstr "Drehbuch"
+
+msgctxt "#32408"
+msgid "Studio"
+msgstr "Studio"
+
+msgctxt "#32409"
+msgid "The details could not be read."
+msgstr "Die Details konnten nicht gelesen werden."
+
+msgctxt "#32410"
+msgid "Genre"
+msgstr "Genre"
+
+msgctxt "#32411"
+msgid "Close"
+msgstr "Schließen"
+
+msgctxt "#32412"
+msgid "No titles match the filter"
+msgstr "Keine Titel passen zum Filter"
+
+msgctxt "#32413"
+msgid "Ascending"
+msgstr "Aufsteigend"
+
+msgctxt "#32414"
+msgid "Descending"
+msgstr "Absteigend"
+
+msgctxt "#32415"
+msgid "Arrange cards"
+msgstr "Karten anordnen"
+
+msgctxt "#32416"
+msgid "Move a card with the arrows, or take it off this tab with the eye. Long-press or right-click any card heading to come back here."
+msgstr "Mit den Pfeilen verschiebst du eine Karte, mit dem Auge nimmst du sie von diesem Tab. Ein langer Druck oder ein Rechtsklick auf eine Kartenüberschrift bringt dich wieder hierher."
+
+msgctxt "#32417"
+msgid "Done"
+msgstr "Fertig"
+
+msgctxt "#32418"
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgctxt "#32419"
+msgid "Move up"
+msgstr "Nach oben"
+
+msgctxt "#32420"
+msgid "Move down"
+msgstr "Nach unten"
+
+msgctxt "#32421"
+msgid "Remove card"
+msgstr "Karte entfernen"
+
+msgctxt "#32422"
+msgid "Show card again"
+msgstr "Karte wieder anzeigen"
+
+msgctxt "#32423"
+msgid "Hidden"
+msgstr "Ausgeblendet"
+
+msgctxt "#32424"
+msgid "Every card on this tab is hidden."
+msgstr "Alle Karten auf diesem Tab sind ausgeblendet."
+
+msgctxt "#32425"
+msgid "Tabs"
+msgstr "Tabs"
+
+msgctxt "#32426"
+msgid "Choose which tabs appear in the bar. Live and Settings are always there. Some tabs only appear when there is something to show."
+msgstr "Lege fest, welche Tabs in der Leiste erscheinen. Live und Einstellungen sind immer da. Manche Tabs erscheinen nur, wenn es dort etwas zu zeigen gibt."
+
+msgctxt "#32427"
+msgid "Cards"
+msgstr "Karten"
+
+msgctxt "#32428"
+msgid "Long-press or right-click the heading of a card to move the cards on that tab around, remove them or put them back."
+msgstr "Halte die Überschrift einer Karte gedrückt oder klicke sie mit rechts an, um die Karten dieses Tabs zu verschieben, zu entfernen oder zurückzuholen."
+
+msgctxt "#32429"
+msgid "Reset all cards"
+msgstr "Alle Karten zurücksetzen"
+
+msgctxt "#32430"
+msgid "Every card back in its place on every tab, and every removed card shown again."
+msgstr "Jede Karte auf jedem Tab wieder an ihrem Platz, und jede entfernte Karte wieder da."
+
+msgctxt "#32431"
+msgid "Go to series"
+msgstr "Zur Serie"
+
+msgctxt "#32432"
+msgid "Player"
+msgstr "Player"
+
+msgctxt "#32433"
+msgid "%s episodes"
+msgstr "%s Episoden"
+
+msgctxt "#32434"
+msgid "About the episode"
+msgstr "Über die Folge"
+
+msgctxt "#32435"
+msgid "Awards"
+msgstr "Auszeichnungen"
+
+msgctxt "#32436"
+msgid "Dimmed icons indicate nominations."
+msgstr "Abgedunkelte Symbole kennzeichnen Nominierungen."
+
+msgctxt "#32437"
+msgid "Description"
+msgstr "Beschreibung"
+
+msgctxt "#32438"
+msgid "TMDb API key"
+msgstr "TMDb API-Schlüssel"
+
+msgctxt "#32439"
+msgid "Optional: fill missing cast, director and writer portraits from TMDb, link each person to their TMDb page, show a film's cinema release, budget, box office and film series, a series' status, and recommendations from your own library, in the app and dashboard. Enter your TMDb API key or API read access token. Kodi portraits take priority."
+msgstr "Optional: Fehlende Bilder von Darstellern, Regisseuren und Drehbuchautoren über TMDb ergänzen, jede Person mit ihrer TMDb-Seite verknüpfen, bei Filmen Kinostart, Budget, Eingespieltes und Filmreihe sowie bei Serien den Status und Empfehlungen aus der eigenen Bibliothek zeigen, in App und Dashboard. TMDb API-Schlüssel oder Lesezugriffstoken eingeben. Kodi-Bilder haben Vorrang."
+
+msgctxt "#32440"
+msgid "About the programme"
+msgstr "Über die Sendung"
+
+msgctxt "#32441"
+msgid "In cinemas"
+msgstr "Kinostart"
+
+msgctxt "#32442"
+msgid "Budget"
+msgstr "Budget"
+
+msgctxt "#32443"
+msgid "Box office"
+msgstr "Eingespielt"
+
+msgctxt "#32444"
+msgid "Production country"
+msgstr "Produktionsland"
+
+msgctxt "#32445"
+msgid "Crew"
+msgstr "Filmteam"
+
+msgctxt "#32446"
+msgid "Producer"
+msgstr "Produzent"
+
+msgctxt "#32447"
+msgid "Executive Producer"
+msgstr "Ausführender Produzent"
+
+msgctxt "#32448"
+msgid "Co-Producer"
+msgstr "Koproduzent"
+
+msgctxt "#32449"
+msgid "Associate Producer"
+msgstr "Associate Producer"
+
+msgctxt "#32450"
+msgid "Line Producer"
+msgstr "Herstellungsleitung"
+
+msgctxt "#32451"
+msgid "Original Music Composer"
+msgstr "Filmmusik"
+
+msgctxt "#32452"
+msgid "Music"
+msgstr "Musik"
+
+msgctxt "#32453"
+msgid "Director of Photography"
+msgstr "Kamera"
+
+msgctxt "#32454"
+msgid "Editor"
+msgstr "Schnitt"
+
+msgctxt "#32455"
+msgid "Casting"
+msgstr "Casting"
+
+msgctxt "#32456"
+msgid "Production Design"
+msgstr "Szenenbild"
+
+msgctxt "#32457"
+msgid "Art Direction"
+msgstr "Art Direction"
+
+msgctxt "#32458"
+msgid "Set Decoration"
+msgstr "Set-Dekoration"
+
+msgctxt "#32459"
+msgid "Costume Design"
+msgstr "Kostümbild"
+
+msgctxt "#32460"
+msgid "Makeup Artist"
+msgstr "Maske"
+
+msgctxt "#32461"
+msgid "Visual Effects Supervisor"
+msgstr "VFX-Supervisor"
+
+msgctxt "#32462"
+msgid "Sound Designer"
+msgstr "Sounddesign"
+
+msgctxt "#32463"
+msgid "Stunt Coordinator"
+msgstr "Stuntkoordination"
+
+msgctxt "#32464"
+msgid "Screenplay"
+msgstr "Drehbuch"
+
+msgctxt "#32465"
+msgid "Novel"
+msgstr "Romanvorlage"
+
+msgctxt "#32466"
+msgid "Story"
+msgstr "Geschichte"
+
+msgctxt "#32467"
+msgid "Characters"
+msgstr "Figuren"
+
+msgctxt "#32468"
+msgid "Creator"
+msgstr "Idee"
+
+msgctxt "#32469"
+msgid "Teleplay"
+msgstr "Fernsehdrehbuch"
+
+msgctxt "#32470"
+msgid "Assistant Director"
+msgstr "Regieassistenz"
+
+msgctxt "#32471"
+msgid "Script Supervisor"
+msgstr "Continuity"
+
+msgctxt "#32472"
+msgid "Supervising Sound Editor"
+msgstr "Supervising Sound Editor"
+
+msgctxt "#32473"
+msgid "Profit"
+msgstr "Profit"
+
+msgctxt "#32474"
+msgid "Loss"
+msgstr "Verlust"
+
+msgctxt "#32475"
+msgid "This film"
+msgstr "Dieser Film"
+
+msgctxt "#32476"
+msgid "More like this in your library"
+msgstr "Mehr davon in deiner Bibliothek"
+
+msgctxt "#32477"
+msgid "Status"
+msgstr "Status"
+
+msgctxt "#32478"
+msgid "Returning series"
+msgstr "Wird fortgesetzt"
+
+msgctxt "#32479"
+msgid "Ended"
+msgstr "Beendet"
+
+msgctxt "#32480"
+msgid "Canceled"
+msgstr "Abgesetzt"
+
+msgctxt "#32481"
+msgid "In production"
+msgstr "In Produktion"
+
+msgctxt "#32482"
+msgid "Planned"
+msgstr "Geplant"
+
+msgctxt "#32483"
+msgid "Pilot"
+msgstr "Pilotfolge"
+
+msgctxt "#32484"
+msgid "Network"
+msgstr "Sender"
+
+msgctxt "#32485"
+msgid "Next episode"
+msgstr "Nächste Folge"
+
+msgctxt "#32486"
+msgid "Last episode"
+msgstr "Letzte Folge"
+
+msgctxt "#32487"
+msgid "Seasons/Episodes"
+msgstr "Staffeln/Folgen"
+
+msgctxt "#32488"
+msgid "Not in your library – opens TMDb"
+msgstr "Nicht in deiner Bibliothek – öffnet TMDb"
+
+msgctxt "#32489"
+msgid "Measure the aspect ratio from the picture"
+msgstr "Seitenverhältnis aus dem Bild messen"
+
+msgctxt "#32490"
+msgid "For canary builds: finds the black bars in the picture itself and shows the aspect ratio inside them, live, also where Dolby Vision L5 metadata is present. The L5 row is not affected. Needs a CoreELEC build that can capture the video; on other builds nothing changes. A dark scene keeps the last confirmed value."
+msgstr "Für Canary-Builds: Sucht die schwarzen Balken im Bild selbst und zeigt das Seitenverhältnis dazwischen live an, auch wenn Dolby-Vision-L5-Metadaten vorhanden sind. Die L5-Zeile bleibt unberührt. Benötigt einen CoreELEC-Build, der das Video erfassen kann; auf anderen Builds ändert sich nichts. In dunklen Szenen bleibt der zuletzt bestätigte Wert stehen."
+
+msgctxt "#32492"
+msgid "European widescreen"
+msgstr "Europäisches Breitbild"
+
+msgctxt "#32493"
+msgid "Cinema widescreen"
+msgstr "Kino-Breitbild"
+
+msgctxt "#32494"
+msgid "OMDb API key"
+msgstr "OMDb-API-Schlüssel"
+
+msgctxt "#32495"
+msgid "With a free key from omdbapi.com, a title's details show under the Oscars, Golden Globes, BAFTAs and Emmys how many awards it won and was nominated for in all, as IMDb counts them. OMDb is asked only when a title's details are opened, never for a list: a free key answers 1,000 times a day. To ask, the title's IMDb id is sent to OMDb. Left empty, only the big awards are shown."
+msgstr "Mit einem kostenlosen Schlüssel von omdbapi.com zeigen die Details eines Titels unter den Oscars, Golden Globes, BAFTAs und Emmys, wie viele Auszeichnungen er insgesamt gewonnen hat und für wie viele er nominiert war, so wie IMDb sie zählt. OMDb wird nur beim Öffnen der Details eines Titels gefragt, nie für eine Liste: Ein kostenloser Schlüssel antwortet 1.000-mal am Tag. Dafür wird die IMDb-ID des Titels an OMDb geschickt. Leer gelassen werden nur die großen Auszeichnungen gezeigt."
+
+msgctxt "#32496"
+msgid "%s wins"
+msgstr "%s Gewinne"
+
+msgctxt "#32497"
+msgid "1 win"
+msgstr "1 Gewinn"
+
+msgctxt "#32498"
+msgid "%s nominations"
+msgstr "%s Nominierungen"
+
+msgctxt "#32499"
+msgid "1 nomination"
+msgstr "1 Nominierung"
+
+msgctxt "#32500"
+msgid "%s in total"
+msgstr "%s insgesamt"
+
+msgctxt "#32501"
+msgid "%s votes"
+msgstr "%s Stimmen"
+
+msgctxt "#32502"
+msgid "1 vote"
+msgstr "1 Stimme"
