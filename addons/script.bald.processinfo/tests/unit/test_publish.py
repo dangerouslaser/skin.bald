@@ -94,6 +94,8 @@ def test_scene_readings_of_a_dv_frame(frame):
     sink = Sink()
     publish.publish_scene_properties(sink)
     assert sink.values["AspectRatioVar"] == "2.39"
+    assert sink.values["AspectFormatVar"] == "Scope"        # L5 declares the bars
+    assert sink.values["ImaxVar"] == ""             # no IMAX film
     assert sink.values["DoviLevel5OffsetsVar"] == "0 l 0 l 140 l 140"
     assert sink.values["DoviLevel5OffsetsIconVisible"] == "true"
     assert sink.values["DoviRpuMdlVar"] == "1000 l 0.005"
@@ -113,6 +115,16 @@ def test_the_hdr10_panel_borrows_l6_while_it_replaces_the_dv_one(frame):
     assert sink.values["Hdr10MaxCllFallVar"] == "1000 l 400"
 
 
+def test_a_ratio_that_is_only_the_coded_frame_gets_no_format_name(frame):
+    xbmc.INFO.update({"Player.Process(videowidth)": "1920",
+                      "Player.Process(videoheight)": "1080",
+                      "Player.Process(videodar)": "1.78"})
+    frame["l5_offsets"] = "0 | 0 | 0 | 0"           # no bars declared, none measured
+    sink = Sink()
+    publish.publish_scene_properties(sink)
+    assert (sink.values["AspectRatioVar"], sink.values["AspectFormatVar"]) == ("1.78", "")
+
+
 def test_the_offsets_icon_hides_for_a_status_label(frame):
     frame["l5_offsets"] = dvinfo.na_label()
     sink = Sink()
@@ -125,7 +137,7 @@ def test_an_idle_scene_tick_writes_nothing(frame):
     publish.publish_scene_properties(sink, published)
     first = len(sink.writes)
     publish.publish_scene_properties(sink, published)
-    assert first == 14 and len(sink.writes) == first
+    assert first == 16 and len(sink.writes) == first
     frame["l1_nits"] = "0.01 | 600 | 50"
     publish.publish_scene_properties(sink, published)
     assert sink.writes[first:] == ["DoviLevel1FllVar"]
@@ -142,6 +154,15 @@ def test_hdr10_plus_is_published_without_the_plus(frame, monkeypatch):
     assert home.getProperty("BaldPI.HdrType") == "hdr10plus"
     assert home.getProperty("BaldPI.EffectiveHdrType") == "hdr10plus"
     assert home.getProperty("BaldPI.Hdr10PlusPresent") == "1"
+    assert home.getProperty("BaldPI.DvConverted") == ""
+
+
+def test_a_dolby_vision_profile_conversion_is_published(frame, monkeypatch):
+    frame["hdr_format"] = "dolbyvision"
+    frame["dv_converted"] = "true"
+    monkeypatch.setattr(publish, "get_ModeVar", lambda: "")
+    publish.publish_hdr_type()
+    assert xbmcgui.Window(10000).getProperty("BaldPI.DvConverted") == "true"
 
 
 @pytest.mark.parametrize("source, mode, keep, effective", [
@@ -211,6 +232,15 @@ def test_the_cpu_temperature_bar_is_set_once_per_value(frame):
     xbmc.INFO["System.CPUTemperature"] = "66 °C"
     publish.update_static_properties(window)        # no record: always writes
     assert bar.percent == pytest.approx(60.0) and len(bar.calls) == 2
+
+
+def test_the_cpu_load_bar_shows_the_average_over_the_cores(frame):
+    xbmc.INFO["System.CpuUsage"] = "#0: 20% #1: 40%"
+    window = xbmcgui.Window(13000)
+    publish.update_static_properties(window, {})
+    assert window.getControl(9101).percent == pytest.approx(30.0)
+    assert window.getProperty("CpuTopUsageVar") == "30%"
+    assert window.getProperty("CpuUsageVar") == "20% | 40%"
 
 
 # --- Everything at once -------------------------------------------------------
