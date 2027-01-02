@@ -27,6 +27,7 @@ def test_the_output_mode_picks_the_logo_key(gamut, token):
     ("", "DV-LL", True),                     # SDR shown as Dolby Vision
     ("dolbyvision", "SDR BT709", True),      # DV tone-mapped to SDR
     ("hlg", "SDR", True),
+    ("hlg", "HDR10 BT2020", True),           # HLG tone-mapped to HDR10
     ("dolbyvision", "HDR10 BT2020", True),   # DV as HDR10
     ("", "HDR10 BT2020", True),              # SDR up-converted
     ("dolbyvision", "DV-STD", False),        # passed through
@@ -36,6 +37,11 @@ def test_the_output_mode_picks_the_logo_key(gamut, token):
 ])
 def test_a_conversion_is_told_from_the_output(source, gamut, converting):
     assert logos.is_converting(source, gamut) is converting
+
+
+def test_a_dolby_vision_profile_conversion_counts():
+    # Profile 7 -> 8.1 on S5 leaves the output DV; only the flag shows it.
+    assert logos.is_converting("dolbyvision", "DV-STD", dv_converted=True) is True
 
 
 @pytest.mark.parametrize(("output", "source", "el_type", "pill"), [
@@ -48,6 +54,11 @@ def test_a_conversion_is_told_from_the_output(source, gamut, converting):
 ])
 def test_the_layer_pill_follows_the_output(output, source, el_type, pill):
     assert logos.dv_layer_token(output, source, el_type) == pill
+
+
+def test_a_profile_converted_to_8_1_has_no_layer_pill_colour():
+    # P7 FEL converted to 8.1 on S5: the enhancement layer never reaches the TV.
+    assert logos.dv_layer_token("dolbyvision", "dolbyvision", "FEL", dv_converted=True) == "other"
 
 
 def test_logos_for_the_output_and_codec(monkeypatch):

@@ -1004,16 +1004,16 @@ msgid "In / drop / out"
 msgstr "Dobott / kodi fps"
 
 msgctxt "#32249"
-msgid "Processor"
-msgstr "Processzor"
+msgid "CPU cores"
+msgstr "CPU magok"
 
 msgctxt "#32250"
 msgid "Temperature"
 msgstr "Hőmérséklet"
 
 msgctxt "#32251"
-msgid "Memory usage"
-msgstr "Memória használat"
+msgid "CPU / RAM"
+msgstr "CPU / RAM"
 
 msgctxt "#32252"
 msgid "Player cache"
@@ -1470,3 +1470,507 @@ msgstr "%s ó"
 msgctxt "#32365"
 msgid "Dolby Vision"
 msgstr "Dolby Vision"
+
+msgctxt "#32366"
+msgid "Chapter %s"
+msgstr "%s. fejezet"
+
+msgctxt "#32367"
+msgid "Chapter %s of %s"
+msgstr "%s. fejezet (összesen %s)"
+
+msgctxt "#32368"
+msgid "Progress bar"
+msgstr "Folyamatjelző sáv"
+
+msgctxt "#32369"
+msgid "Show chapter markers"
+msgstr "Fejezetjelölők megjelenítése"
+
+msgctxt "#32370"
+msgid "About the film"
+msgstr "A filmről"
+
+msgctxt "#32372"
+msgid "My rating"
+msgstr "Saját értékelés"
+
+msgctxt "#32373"
+msgid "Top 250 · #%s"
+msgstr "Top 250 · %s. hely"
+
+msgctxt "#32378"
+msgid "Cast"
+msgstr "Szereplők"
+
+msgctxt "#32383"
+msgid "Ratings"
+msgstr "Értékelések"
+
+msgctxt "#32384"
+msgid "MDBList API key"
+msgstr "MDBList API-kulcs"
+
+msgctxt "#32385"
+msgid "With a free key from mdblist.com (Preferences → API), the overview card shows the ratings MDBList gathers for a film: IMDb, TMDb, Trakt, Letterboxd, Rotten Tomatoes, Metacritic and more. To ask, the film's IMDb or TMDb id is sent to MDBList. Left empty, the card shows the ratings Kodi's library holds."
+msgstr "Az mdblist.com ingyenes kulcsával (Preferences → API) az Áttekintés kártya egy filmnél az MDBList által gyűjtött értékeléseket mutatja: IMDb, TMDb, Trakt, Letterboxd, Rotten Tomatoes, Metacritic és mások. Ehhez a film IMDb- vagy TMDb-azonosítója az MDBList-hez kerül. Üresen hagyva a kártya a Kodi médiatárának értékeléseit mutatja."
+
+msgctxt "#32386"
+msgid "Director"
+msgstr "Rendező"
+
+msgctxt "#32387"
+msgid "WhatsOn API key (optional)"
+msgstr "WhatsOn API-kulcs (nem kötelező)"
+
+msgctxt "#32388"
+msgid "For every film, the overview card asks WhatsOn (whatson-api.onrender.com, free for non-commercial use) whether Rotten Tomatoes certified it: a seal on the Tomatometer for Certified Fresh, on the Popcornmeter for Verified Hot. Where neither MDBList nor the library has one of the two ratings, WhatsOn's is shown. Without a key WhatsOn answers 40 times an hour and 200 times a day; with a free key from its author (pierrevano.github.io), 200 times an hour and 1,000 a day. To ask, the film's IMDb or TMDb id is sent to WhatsOn, once per film."
+msgstr "Az Áttekintés kártya minden filmnél megkérdezi a WhatsOn-t (whatson-api.onrender.com, nem kereskedelmi célra ingyenes), kitüntette-e a Rotten Tomatoes: pecsét a Tomatometeren a „Certified Fresh”, a Popcornmeteren a „Verified Hot” jelzésért. Ha a két értékelés egyike sem az MDBList-ben, sem a médiatárban nincs meg, a WhatsOn-é látszik. Kulcs nélkül a WhatsOn óránként 40, naponta 200 kérésre válaszol, a szerzőtől kérhető ingyenes kulccsal (pierrevano.github.io) óránként 200, naponta 1000 kérésre. Ehhez a film IMDb- vagy TMDb-azonosítója a WhatsOn-hoz kerül, filmenként egyszer."
+
+msgctxt "#32389"
+msgid "%s won"
+msgstr "%s díj"
+
+msgctxt "#32390"
+msgid "%s nominated"
+msgstr "%s jelölés"
+
+msgctxt "#32391"
+msgid "Audio offset"
+msgstr "Hangeltolás"
+
+msgctxt "#32392"
+msgid "Subtitle offset"
+msgstr "Felirateltolás"
+
+msgctxt "#32394"
+msgid "Reset to 0"
+msgstr "Visszaállítás 0-ra"
+
+msgctxt "#32395"
+msgid "Sort by"
+msgstr "Rendezés"
+
+msgctxt "#32396"
+msgid "Title"
+msgstr "Cím"
+
+msgctxt "#32397"
+msgid "Year"
+msgstr "Év"
+
+msgctxt "#32398"
+msgid "Rating"
+msgstr "Értékelés"
+
+msgctxt "#32399"
+msgid "Date added"
+msgstr "Hozzáadás dátuma"
+
+msgctxt "#32400"
+msgid "Runtime"
+msgstr "Játékidő"
+
+msgctxt "#32401"
+msgid "All genres"
+msgstr "Minden műfaj"
+
+msgctxt "#32402"
+msgid "All picture formats"
+msgstr "Minden képformátum"
+
+msgctxt "#32403"
+msgid "All resolutions"
+msgstr "Minden felbontás"
+
+msgctxt "#32404"
+msgid "All audio formats"
+msgstr "Minden hangformátum"
+
+msgctxt "#32405"
+msgid "Next up"
+msgstr "Következik"
+
+msgctxt "#32406"
+msgid "Details"
+msgstr "Részletek"
+
+msgctxt "#32407"
+msgid "Writer"
+msgstr "Forgatókönyv"
+
+msgctxt "#32408"
+msgid "Studio"
+msgstr "Stúdió"
+
+msgctxt "#32409"
+msgid "The details could not be read."
+msgstr "A részleteket nem sikerült beolvasni."
+
+msgctxt "#32410"
+msgid "Genre"
+msgstr "Műfaj"
+
+msgctxt "#32411"
+msgid "Close"
+msgstr "Bezárás"
+
+msgctxt "#32412"
+msgid "No titles match the filter"
+msgstr "Egy cím sem felel meg a szűrőnek"
+
+msgctxt "#32413"
+msgid "Ascending"
+msgstr "Növekvő"
+
+msgctxt "#32414"
+msgid "Descending"
+msgstr "Csökkenő"
+
+msgctxt "#32415"
+msgid "Arrange cards"
+msgstr "Kártyák elrendezése"
+
+msgctxt "#32416"
+msgid "Move a card with the arrows, or take it off this tab with the eye. Long-press or right-click any card heading to come back here."
+msgstr "A nyilakkal mozgathatsz egy kártyát, a szemmel leveheted erről a fülről. Bármelyik kártya fejlécének hosszú megnyomásával vagy jobb kattintással ide jutsz vissza."
+
+msgctxt "#32417"
+msgid "Done"
+msgstr "Kész"
+
+msgctxt "#32418"
+msgid "Reset"
+msgstr "Visszaállítás"
+
+msgctxt "#32419"
+msgid "Move up"
+msgstr "Feljebb"
+
+msgctxt "#32420"
+msgid "Move down"
+msgstr "Lejjebb"
+
+msgctxt "#32421"
+msgid "Remove card"
+msgstr "Kártya eltávolítása"
+
+msgctxt "#32422"
+msgid "Show card again"
+msgstr "Kártya megjelenítése"
+
+msgctxt "#32423"
+msgid "Hidden"
+msgstr "Rejtett"
+
+msgctxt "#32424"
+msgid "Every card on this tab is hidden."
+msgstr "A fül összes kártyája el van rejtve."
+
+msgctxt "#32425"
+msgid "Tabs"
+msgstr "Fülek"
+
+msgctxt "#32426"
+msgid "Choose which tabs appear in the bar. Live and Settings are always there. Some tabs only appear when there is something to show."
+msgstr "Válaszd ki, mely fülek jelenjenek meg a sávban. A Live és a Beállítások mindig ott vannak. Egyes fülek csak akkor jelennek meg, ha van mit mutatniuk."
+
+msgctxt "#32427"
+msgid "Cards"
+msgstr "Kártyák"
+
+msgctxt "#32428"
+msgid "Long-press or right-click the heading of a card to move the cards on that tab around, remove them or put them back."
+msgstr "Egy kártya fejlécének hosszú megnyomásával vagy jobb kattintással átrendezheted, eltávolíthatod vagy visszahozhatod a fül kártyáit."
+
+msgctxt "#32429"
+msgid "Reset all cards"
+msgstr "Összes kártya visszaállítása"
+
+msgctxt "#32430"
+msgid "Every card back in its place on every tab, and every removed card shown again."
+msgstr "Minden kártya visszakerül a helyére minden fülön, és minden eltávolított kártya újra látható."
+
+msgctxt "#32431"
+msgid "Go to series"
+msgstr "Ugrás a sorozathoz"
+
+msgctxt "#32432"
+msgid "Player"
+msgstr "Lejátszó"
+
+msgctxt "#32433"
+msgid "%s episodes"
+msgstr "%s epizód"
+
+msgctxt "#32434"
+msgid "About the episode"
+msgstr "Az epizódról"
+
+msgctxt "#32435"
+msgid "Awards"
+msgstr "Díjak"
+
+msgctxt "#32436"
+msgid "Dimmed icons indicate nominations."
+msgstr "A halványított ikonok jelöléseket mutatnak."
+
+msgctxt "#32437"
+msgid "Description"
+msgstr "Leírás"
+
+msgctxt "#32438"
+msgid "TMDb API key"
+msgstr "TMDb API-kulcs"
+
+msgctxt "#32439"
+msgid "Optional: fill missing cast, director and writer portraits from TMDb, link each person to their TMDb page, show a film's cinema release, budget, box office and film series, a series' status, and recommendations from your own library, in the app and dashboard. Enter your TMDb API key or API read access token. Kodi portraits take priority."
+msgstr "Opcionális: a hiányzó szereplői, rendezői és írói portrék pótlása a TMDb-ből, filmeknél a filmsorozat, sorozatoknál az állapot, valamint ajánlások a saját könyvtárból, az alkalmazásban és az irányítópulton. Adja meg a TMDb API-kulcsát vagy olvasási hozzáférési tokenjét. A Kodi képei elsőbbséget élveznek."
+
+msgctxt "#32440"
+msgid "About the programme"
+msgstr "A műsorról"
+
+msgctxt "#32441"
+msgid "In cinemas"
+msgstr "Mozibemutató"
+
+msgctxt "#32442"
+msgid "Budget"
+msgstr "Költségvetés"
+
+msgctxt "#32443"
+msgid "Box office"
+msgstr "Bevétel"
+
+msgctxt "#32444"
+msgid "Production country"
+msgstr "Gyártó ország"
+
+msgctxt "#32445"
+msgid "Crew"
+msgstr "Stáb"
+
+msgctxt "#32446"
+msgid "Producer"
+msgstr "Producer"
+
+msgctxt "#32447"
+msgid "Executive Producer"
+msgstr "Vezető producer"
+
+msgctxt "#32448"
+msgid "Co-Producer"
+msgstr "Társproducer"
+
+msgctxt "#32449"
+msgid "Associate Producer"
+msgstr "Társult producer"
+
+msgctxt "#32450"
+msgid "Line Producer"
+msgstr "Gyártásvezető"
+
+msgctxt "#32451"
+msgid "Original Music Composer"
+msgstr "Zeneszerző"
+
+msgctxt "#32452"
+msgid "Music"
+msgstr "Zene"
+
+msgctxt "#32453"
+msgid "Director of Photography"
+msgstr "Operatőr"
+
+msgctxt "#32454"
+msgid "Editor"
+msgstr "Vágó"
+
+msgctxt "#32455"
+msgid "Casting"
+msgstr "Szereposztás"
+
+msgctxt "#32456"
+msgid "Production Design"
+msgstr "Díszlettervező"
+
+msgctxt "#32457"
+msgid "Art Direction"
+msgstr "Művészeti vezető"
+
+msgctxt "#32458"
+msgid "Set Decoration"
+msgstr "Díszletberendező"
+
+msgctxt "#32459"
+msgid "Costume Design"
+msgstr "Jelmeztervező"
+
+msgctxt "#32460"
+msgid "Makeup Artist"
+msgstr "Sminkes"
+
+msgctxt "#32461"
+msgid "Visual Effects Supervisor"
+msgstr "Vizuális effektus-felügyelő"
+
+msgctxt "#32462"
+msgid "Sound Designer"
+msgstr "Hangtervező"
+
+msgctxt "#32463"
+msgid "Stunt Coordinator"
+msgstr "Kaszkadőr-koordinátor"
+
+msgctxt "#32464"
+msgid "Screenplay"
+msgstr "Forgatókönyv"
+
+msgctxt "#32465"
+msgid "Novel"
+msgstr "Regény"
+
+msgctxt "#32466"
+msgid "Story"
+msgstr "Történet"
+
+msgctxt "#32467"
+msgid "Characters"
+msgstr "Karakterek"
+
+msgctxt "#32468"
+msgid "Creator"
+msgstr "Alkotó"
+
+msgctxt "#32469"
+msgid "Teleplay"
+msgstr "Televíziós forgatókönyv"
+
+msgctxt "#32470"
+msgid "Assistant Director"
+msgstr "Rendezőasszisztens"
+
+msgctxt "#32471"
+msgid "Script Supervisor"
+msgstr "Szkriptfelelős"
+
+msgctxt "#32472"
+msgid "Supervising Sound Editor"
+msgstr "Vezető hangvágó"
+
+msgctxt "#32473"
+msgid "Profit"
+msgstr "Nyereség"
+
+msgctxt "#32474"
+msgid "Loss"
+msgstr "Veszteség"
+
+msgctxt "#32475"
+msgid "This film"
+msgstr "Ez a film"
+
+msgctxt "#32476"
+msgid "More like this in your library"
+msgstr "Hasonlók a könyvtáradban"
+
+msgctxt "#32477"
+msgid "Status"
+msgstr "Állapot"
+
+msgctxt "#32478"
+msgid "Returning series"
+msgstr "Folytatódik"
+
+msgctxt "#32479"
+msgid "Ended"
+msgstr "Befejeződött"
+
+msgctxt "#32480"
+msgid "Canceled"
+msgstr "Elkaszálva"
+
+msgctxt "#32481"
+msgid "In production"
+msgstr "Gyártás alatt"
+
+msgctxt "#32482"
+msgid "Planned"
+msgstr "Tervezett"
+
+msgctxt "#32483"
+msgid "Pilot"
+msgstr "Pilot"
+
+msgctxt "#32484"
+msgid "Network"
+msgstr "Csatorna"
+
+msgctxt "#32485"
+msgid "Next episode"
+msgstr "Következő epizód"
+
+msgctxt "#32486"
+msgid "Last episode"
+msgstr "Utolsó epizód"
+
+msgctxt "#32487"
+msgid "Seasons/Episodes"
+msgstr "Évadok/epizódok"
+
+msgctxt "#32488"
+msgid "Not in your library – opens TMDb"
+msgstr "Nincs a könyvtáradban – a TMDb-n nyílik meg"
+
+msgctxt "#32489"
+msgid "Measure the aspect ratio from the picture"
+msgstr "Képarány mérése a képből"
+
+msgctxt "#32490"
+msgid "For canary builds: finds the black bars in the picture itself and shows the aspect ratio inside them, live, also where Dolby Vision L5 metadata is present. The L5 row is not affected. Needs a CoreELEC build that can capture the video; on other builds nothing changes. A dark scene keeps the last confirmed value."
+msgstr "Canary buildekhez: magában a képben keresi meg a fekete sávokat, és élőben mutatja a köztük lévő képarányt akkor is, ha van Dolby Vision L5 metaadat. Az L5 sort nem érinti. Olyan CoreELEC buildet igényel, amely képes rögzíteni a videót; más buildeken semmi sem változik. Sötét jelenetben az utolsó megerősített érték marad."
+
+msgctxt "#32492"
+msgid "European widescreen"
+msgstr "Európai szélesvásznú"
+
+msgctxt "#32493"
+msgid "Cinema widescreen"
+msgstr "Mozi szélesvásznú"
+
+msgctxt "#32494"
+msgid "OMDb API key"
+msgstr "OMDb API-kulcs"
+
+msgctxt "#32495"
+msgid "With a free key from omdbapi.com, a title's details show under the Oscars, Golden Globes, BAFTAs and Emmys how many awards it won and was nominated for in all, as IMDb counts them. OMDb is asked only when a title's details are opened, never for a list: a free key answers 1,000 times a day. To ask, the title's IMDb id is sent to OMDb. Left empty, only the big awards are shown."
+msgstr "Az omdbapi.com ingyenes kulcsával egy cím részletei az Oscar-, Golden Globe-, BAFTA- és Emmy-díjak alatt megmutatják, összesen hány díjat nyert és hány jelölést kapott, ahogy az IMDb számolja. Az OMDb-t csak egy cím részleteinek megnyitásakor kérdezi meg, listához soha: az ingyenes kulcs naponta 1000 kérésre válaszol. Ehhez a cím IMDb-azonosítója az OMDb-hez kerül. Üresen hagyva csak a nagy díjak láthatók."
+
+msgctxt "#32496"
+msgid "%s wins"
+msgstr "%s díj"
+
+msgctxt "#32497"
+msgid "1 win"
+msgstr "1 díj"
+
+msgctxt "#32498"
+msgid "%s nominations"
+msgstr "%s jelölés"
+
+msgctxt "#32499"
+msgid "1 nomination"
+msgstr "1 jelölés"
+
+msgctxt "#32500"
+msgid "%s in total"
+msgstr "összesen %s"
+
+msgctxt "#32501"
+msgid "%s votes"
+msgstr "%s szavazat"
+
+msgctxt "#32502"
+msgid "1 vote"
+msgstr "1 szavazat"

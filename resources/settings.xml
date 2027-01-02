@@ -38,6 +38,11 @@
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
+                <setting id="measure_aspect_ratio" type="boolean" label="32489" help="32490">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
                 <setting id="unit_type" type="integer" label="32014" help="32015">
                     <level>0</level>
                     <default>0</default>
@@ -2083,6 +2088,48 @@
                     <level>0</level>
                     <default>true</default>
                     <control type="toggle" />
+                </setting>
+            </group>
+            <group id="3" label="32383">
+                <setting id="web_mdblist_key" type="string" label="32384" help="32385">
+                    <level>0</level>
+                    <default></default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32384</heading>
+                        <hidden>true</hidden>
+                    </control>
+                </setting>
+                <setting id="web_whatson_key" type="string" label="32387" help="32388">
+                    <level>0</level>
+                    <default></default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32387</heading>
+                        <hidden>true</hidden>
+                    </control>
+                </setting>
+                <setting id="web_tmdb_key" type="string" label="32438" help="32439">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="edit" format="string">
+                        <heading>32438</heading>
+                        <hidden>true</hidden>
+                    </control>
+                </setting>
+                <setting id="web_omdb_key" type="string" label="32494" help="32495">
+                    <level>0</level>
+                    <default></default>
+                    <constraints><allowempty>true</allowempty></constraints>
+                    <control type="edit" format="string">
+                        <heading>32494</heading>
+                        <hidden>true</hidden>
+                    </control>
                 </setting>
             </group>
         </category>
