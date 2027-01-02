@@ -122,6 +122,7 @@ class UpstreamDrift(unittest.TestCase):
                                            "Player.Process(amlogic.displaymode)",
                                            "/sys/class/amhdmitx"},
         "resources/lib/info/dvinfo.py": {"video.sidedata"},                # empty: HdrDetail fallback
+        "resources/lib/info/fpsdrop.py": {"/sys/class/video/"},            # no reading: drop row empty
         "resources/lib/info/properties.py": {"/sys/module/aml_media"},     # DV tunnel, Amlogic-gated
         "resources/lib/core/vs10.py": {"/sys/module/aml_media", "/sys/class/amdolby"},  # VS10, gated
     }

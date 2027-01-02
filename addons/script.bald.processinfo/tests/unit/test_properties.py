@@ -162,13 +162,120 @@ def test_all_zero_bars_are_a_real_no_crop_in_dolby_vision():
     assert properties.get_AspectRatioVar("0 | 0 | 0 | 0") == "1.78"
 
 
+def measured(offsets):
+    xbmcgui.Window(10000).setProperty("BaldPI.MeasuredBars", offsets)
+
+
+@pytest.mark.parametrize("l5, is_dv, shown", [
+    ("N/A", False, "2.39"),                         # no L5: the measured bars
+    ("0 | 0 | 0 | 0", False, "2.39"),               # dvinfo's placeholder
+    ("0 | 0 | 0 | 0", True, "2.39"),                # Dolby Vision without bars in L5
+    ("0 | 0 | 20 | 20", True, "2.39"),              # ahead of the bars L5 declares
+])
+def test_measured_bars_come_first(l5, is_dv, shown):
+    frame()
+    measured("0 | 0 | 138 | 138")
+    assert properties.get_AspectRatioVar(l5, is_dv=is_dv) == shown
+
+
+def test_measured_bars_that_leave_no_picture_fall_back_to_kodi():
+    frame()
+    measured("0 | 0 | 540 | 540")
+    assert properties.get_AspectRatioVar("N/A") == "1.78"
+
+
+# --- The IMAX mark ------------------------------------------------------------
+
+def imax_film(monkeypatch, known=True, widest="2.39", enhanced=False):
+    monkeypatch.setattr(properties, "is_known_imax_title", lambda: known)
+    monkeypatch.setattr(properties, "is_enhanced_title", lambda: enhanced)
+    xbmcgui.Window(10000).setProperty("BaldPI.WidestAspect", widest)
+
+
+@pytest.mark.parametrize("canary, l5, known", [
+    (True, "N/A", True),                            # measured from the picture
+    (True, "0 | 0 | 0 | 0", True),
+    (False, "0 | 0 | 276 | 276", True),             # declared by L5
+    (False, "0 | 0 | 0 | 0", False),                # often just a missing L5
+    (False, "N/A", False),
+])
+def test_the_framing_is_known_when_measured_or_declared(canary, l5, known):
+    xbmcgui.Window(10000).setProperty("BaldPI.CanMeasure", "1" if canary else "")
+    assert properties.is_framing_known(l5) is known
+
+
 @pytest.mark.parametrize("known, enhanced, shown", [
     (False, True, ""), (True, False, "IMAX"), (True, True, "IMAX Enhanced"),
 ])
-def test_the_imax_badge(monkeypatch, known, enhanced, shown):
-    monkeypatch.setattr(properties, "is_known_imax_title", lambda: known)
-    monkeypatch.setattr(properties, "is_enhanced_title", lambda: enhanced)
-    assert properties.get_ImaxVar() == shown
+def test_a_film_of_unknown_framing_is_marked_all_through(
+        monkeypatch, known, enhanced, shown):
+    imax_film(monkeypatch, known=known, enhanced=enhanced)
+    assert properties.get_ImaxVar("2.39", False) == shown
+    assert properties.get_ImaxVar("1.78", False) == shown
+
+
+@pytest.mark.parametrize("aspect", ["1.78", "2.39", "1.33"])
+def test_an_unknown_framing_is_given_no_format_name(monkeypatch, aspect):
+    imax_film(monkeypatch, known=False)
+    assert properties.get_AspectFormatVar(aspect, False) == ""
+
+
+@pytest.mark.parametrize("aspect, scene", [
+    ("1.78", True),                                 # the picture opened up
+    ("1.90", True),
+    ("1.43", True),
+    ("2.39", False),                                # the regular framing
+    ("2.35", False),                                # a neighbouring ratio is no scene
+    ("", False),
+])
+def test_the_imax_mark_shows_only_during_an_imax_scene(monkeypatch, aspect, scene):
+    imax_film(monkeypatch)
+    assert properties.is_imax_scene(aspect) is scene
+    assert properties.get_ImaxVar(aspect, True) == ("IMAX" if scene else "")
+
+
+def test_an_imax_enhanced_film_is_marked_as_such(monkeypatch):
+    imax_film(monkeypatch, enhanced=True)
+    assert properties.get_ImaxVar("1.90", True) == "IMAX Enhanced"
+    assert properties.get_ImaxVar("2.39", True) == ""
+
+
+@pytest.mark.parametrize("widest", ["", "1.90"])
+def test_a_film_in_imax_all_through_is_one_imax_scene(monkeypatch, widest):
+    imax_film(monkeypatch, widest=widest)           # no other framing shown
+    assert properties.get_ImaxVar("1.90", True) == "IMAX"
+    assert properties.get_ImaxVar("2.39", True) == ""
+
+
+def test_a_picture_clearly_taller_than_the_regular_framing_is_a_scene(monkeypatch):
+    imax_film(monkeypatch, widest="2.76")
+    assert properties.is_imax_scene("2.20") is True
+    assert properties.is_imax_scene("2.55") is False
+
+
+def test_only_an_imax_film_has_imax_scenes(monkeypatch):
+    imax_film(monkeypatch, known=False)
+    assert properties.get_ImaxVar("1.78", True) == ""
+
+
+def test_the_regular_framing_of_an_imax_film_is_named_after_its_format(monkeypatch):
+    imax_film(monkeypatch)
+    assert properties.get_AspectFormatVar("2.39", True) == "Scope"
+    assert properties.get_AspectFormatVar("1.78", True) == ""     # the IMAX mark's place
+
+
+@pytest.mark.parametrize("aspect, shown", [
+    ("1.33", "4:3"), ("1.37", "Academy"), ("1.66", "#32492"), ("1.78", "16:9"),
+    ("1.85", "#32493"), ("2.00", "Univisium"), ("2.20", "70 mm"), ("2.35", "Scope"),
+    ("2.39", "Scope"), ("2.55", "CinemaScope"), ("2.76", "Ultra Panavision"),
+    ("1.19", "Movietone"), ("1.50", "VistaVision"), ("1.60", "16:10"),
+    ("2.59", "Cinerama"), ("2.66", "CinemaScope"),
+    ("1.43", ""), ("1.90", ""),                     # IMAX's own: the IMAX mark's
+    ("2.10", ""), ("", ""),                         # no standard ratio, no name
+])
+def test_a_standard_ratio_is_named_after_its_format(monkeypatch, aspect, shown):
+    monkeypatch.setattr(properties, "is_known_imax_title", lambda: False)
+    assert properties.get_AspectFormatVar(aspect, True) == shown
 
 
 @pytest.mark.parametrize("raw, shown", [
@@ -416,16 +523,44 @@ def test_the_subtitle_codec(codec, shown):
 
 # --- System rows --------------------------------------------------------------
 
-@pytest.mark.parametrize("raw, cores, average", [
-    ("#0: 12.5% #1: 8% #2: 15% #3: 10%", "12 | 08 | 15 | 10", "11%"),
-    ("#0: 1.2.3% #1: 40%", "40", "40%"),            # an unreadable core is skipped
-    ("busy", "busy", ""),
-    ("", "", ""),
+@pytest.fixture
+def fresh_cores(monkeypatch):
+    monkeypatch.setattr(properties, "_last_core_loads", {})
+
+
+@pytest.mark.parametrize("raw, cores, average, bar", [
+    ("#0: 12.5% #1: 8% #2: 15% #3: 10%", "12% | 08% | 15% | 10%", "11%", 11.375),
+    ("#0: 1.2.3% #1: 40%", "40%", "40%", 40.0),     # an unreadable core is skipped
+    ("#0: nan% #1: nan% #2: nan% #3: nan%", "", "", 0.0),
+    ("#0: nan% #1: 30%", "30%", "30%", 30.0),       # never read before: skipped
+    ("busy", "", "", 0.0),                          # never the raw text
+    ("", "", "", 0.0),
 ])
-def test_the_cpu_load(raw, cores, average):
+def test_the_cpu_load(fresh_cores, raw, cores, average, bar):
     xbmc.INFO["System.CpuUsage"] = raw
     assert properties.get_CpuUsageVar() == cores
     assert properties.get_CpuTopUsageVar() == average
+    assert properties.get_CpuTotalProgressVar() == pytest.approx(bar)
+
+
+def test_a_nan_core_keeps_its_last_load(fresh_cores):
+    xbmc.INFO["System.CpuUsage"] = "#0: 25% #1: 40% #2: 33% #3: 34%"
+    assert properties.get_CpuUsageVar() == "25% | 40% | 33% | 34%"
+    xbmc.INFO["System.CpuUsage"] = "#0: nan% #1: 50% #2: -nan% #3: inf%"
+    assert properties.get_CpuUsageVar() == "25% | 50% | 33% | 34%"
+    assert properties.get_CpuTopUsageVar() == "36%"
+
+
+@pytest.mark.parametrize("count, cores", [
+    (4, "10% | 11% | 12% | 13%"),
+    (5, "10% | 11% | 12% | 13% | 14%"),
+    (6, "10 | 11 | 12 | 13 | 14 | 15"),          # more than five: no percent signs
+    (7, "10 | 11 | 12 | 13 | 14 | 15 | 16"),
+    (8, "10, 11, 12, 13, 14, 15, 16, 17"),      # more than seven: commas
+])
+def test_more_cores_get_a_tighter_row(fresh_cores, count, cores):
+    xbmc.INFO["System.CpuUsage"] = " ".join(f"#{n}: {10 + n}%" for n in range(count))
+    assert properties.get_CpuUsageVar() == cores
 
 
 @pytest.mark.parametrize("raw, percent", [

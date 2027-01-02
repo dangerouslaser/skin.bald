@@ -16,8 +16,8 @@ import { page, settle, source } from "./harness.mjs";
 
 const JS = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "resources", "web", "js");
 const ORDER = ["theme.js", "core.js", "colour.js", "cover-tint.js", "readings.js",
-               "live-remote.js", "live-panels.js", "metadata.js", "dashboard.js", "films.js", "series.js",
-               "continue.js", "marking.js", "start.js"];
+               "live-chapters.js", "live-remote.js", "live-details.js", "live-charts.js", "live-panels.js", "metadata.js", "dashboard.js", "shelf-tools.js", "films.js", "series.js",
+               "continue.js", "marking.js", "cards.js", "start.js"];
 
 /** Run one of the page's scripts under its own file URL, as harness.mjs
  * does, so that the page can be prepared (storage, address, timers) first. */
@@ -60,7 +60,7 @@ function fakeClock(window) {
 /** The dashboard as index.html loads it.  *before* runs on the bare page
  * ahead of the scripts; the window is closed when the test ends. */
 function open(t, { routes = {}, hello = {}, token = "", before, scripts = ORDER } = {}) {
-  const table = { "/api/hello": [200, { version: "2.15.0", strings: {}, ...hello }], ...routes };
+  const table = { "/api/details": [200, {}], "/api/hello": [200, { version: "2.15.0", strings: {}, ...hello }], ...routes };
   const view = page({ scripts: [], routes: table, token });
   const { window, dom } = view;
   t.after(() => window.close());
@@ -111,7 +111,12 @@ const reads = ({ requests }, path) =>
 
 /** Answer the question a press asked, as the dialog's form would. */
 function answer({ window, $ }, value) {
-  const dialog = $("markDialog");
+  if (value === "details") return;
+  const dialog = $("detailsDialog");
+  if (["restart", "clear", "watched", "unwatched"].includes(value)) {
+    dialog.querySelector('button[value="' + value + '"]').click();
+    return;
+  }
   dialog.returnValue = value;
   dialog.close();
   dialog.dispatchEvent(new window.Event("close"));
@@ -169,9 +174,11 @@ const LIBRARY = {
 
 /* --- the frame -------------------------------------------------------- */
 
-test("the frame is rearranged at load: VS10 under the playing card, figures and events on the history tab", (t) => {
+test("the frame is rearranged at load: VS10 under the playing card and its plot, figures and events on the history tab", (t) => {
   const { $ } = open(t);
-  assert.equal($("nowCard").nextElementSibling, $("vs10Card"));
+  assert.equal($("nowCard").nextElementSibling, $("plotCard"));
+  assert.equal($("plotCard").nextElementSibling, $("playerCard"));
+  assert.equal($("playerCard").nextElementSibling, $("vs10Card"));
   const events = $("eventsCard");
   const grid = events.querySelector(".tilegrid");
   assert.ok(grid, "the figures moved into the events card");
@@ -236,6 +243,17 @@ test("each tab comes back where it was left, and a press on the tab in front goe
   $("tabbtn-live").click();
   assert.equal(front(view), "live");
   assert.deepEqual(scrolled.at(-1), { top: 0, behavior: "smooth" });
+});
+
+test("the overview offers a playing title's details only where its shelf is offered", async (t) => {
+  const view = open(t, { hello: { library: false, series: true } });
+  await view.state({ ...PLAYING, media: { item: { kind: "movie", id: 7 } } });
+  await view.state({ ...PLAYING, seq: 2, media: { item: { kind: "movie", id: 7 } } });
+  assert.equal(view.window.BaldPI.detailsOffered("movie"), false);
+  assert.equal(view.window.BaldPI.detailsOffered("episode"), true);
+  assert.ok(hidden(view.$("plotCard")));
+  await view.state({ ...PLAYING, seq: 3, media: { item: { kind: "episode", id: 70 } } });
+  assert.equal(hidden(view.$("plotCard")), false);
 });
 
 test("the arrow keys walk the keys on offer, wrapping round at either end", async (t) => {
@@ -357,10 +375,10 @@ test("the bar stays while a finger is down, a dialog is open or one of its keys 
 
   doc.dispatchEvent(new window.Event("pointerdown"));
   doc.dispatchEvent(new window.Event("pointercancel"));
-  $("markDialog").showModal();
+  $("detailsDialog").showModal();
   clock.tick(9000);
   assert.equal(away(), false, "a dialog is open");
-  $("markDialog").close();
+  $("detailsDialog").close();
   clock.tick(3000);
   assert.equal(away(), true);
 
@@ -609,7 +627,8 @@ test("a new library version marks every list unread, and the open show is read a
   assert.deepEqual(counts(), [1, 1, 1, 0]);
   await view.state({ ...PLAYING, library: 1 });
   assert.deepEqual(counts(), [1, 1, 1, 0]);
-  view.$("seriesGrid").querySelector(".film").click();
+  view.$("seriesGrid").querySelector(".film").dispatchEvent(new view.window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+  await settle();
   answer(view, "play");
   await settle();
   assert.deepEqual(counts(), [1, 1, 1, 1]);
@@ -624,11 +643,13 @@ test("a playing snapshot gives back the wall, the row and the show a press was w
   const view = open(t, { routes: { ...LIBRARY, "/api/play": [200, {}] } });
   const { $ } = view;
   await view.state(IDLE);
-  $("seriesGrid").querySelector(".film").click();
+  $("seriesGrid").querySelector(".film").dispatchEvent(new view.window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+  await settle();
   answer(view, "play");
   await settle();
   const press = async (tile) => {
-    tile.click();
+    tile.dispatchEvent(new view.window.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    await settle();
     answer(view, "play");
     await settle();
   };

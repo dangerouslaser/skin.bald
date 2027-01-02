@@ -37,6 +37,27 @@ PROP_EFFECTIVE_HDR_TYPE = "BaldPI.EffectiveHdrType"
 # convert with VS10 (issue #71), so the dialog and dashboard hide the modes.
 PROP_HDR10PLUS_PRESENT = "BaldPI.Hdr10PlusPresent"
 
+# "true" while the decoder converts the Dolby Vision profile (4/7 -> 8.1 on
+# S5 / S928X, the enhancement layer dropped); drives the Converting icon.
+PROP_DV_CONVERTED = "BaldPI.DvConverted"
+
+# The black bars measured from the picture, as ``L | R | T | B`` in coded
+# pixels; empty while nothing is confirmed (see info.barscan).
+PROP_MEASURED_BARS = "BaldPI.MeasuredBars"
+
+# "1" once this Kodi build has delivered a frame of the video, so the bars
+# can be measured at all (the CoreELEC canary builds; see info.barscan).
+PROP_CAN_MEASURE = "BaldPI.CanMeasure"
+
+# The widest aspect ratio the playing title has shown so far, e.g. ``2.39``;
+# empty until one has lasted (see info.framing).
+PROP_WIDEST_ASPECT = "BaldPI.WidestAspect"
+
+# The frames the video driver drops, as ``rate|total`` (frames per second
+# now, frames since the title started); empty while no video plays or the
+# video layer's frame count cannot be read (see info.fpsdrop).
+PROP_FPS_DROP = "BaldPI.FpsDrop"
+
 
 # Per-pass read caches, one per thread (the overlay and the metadata view
 # refresh from different threads).  ``None`` outside a pass, where every read
@@ -343,6 +364,39 @@ def parse_offsets(value: str) -> tuple[int, int, int, int] | None:
     except ValueError:
         return None
     return left, right, top, bottom
+
+
+def declared_bars(offsets: str) -> tuple[int, int, int, int] | None:
+    """Return the L5 offsets when they declare black bars, else None.
+
+    All zeros declare none: that is dvinfo's placeholder for a missing L5,
+    or a picture that fills the frame.
+    """
+    bars = parse_offsets(offsets)
+    return bars if bars is not None and any(bars) else None
+
+
+def measured_offsets() -> str:
+    """Return the bars measured from the picture, or '' (see info.barscan)."""
+    return home_window().getProperty(PROP_MEASURED_BARS)
+
+
+def can_measure() -> bool:
+    """Return whether this build measures the bars (see info.barscan)."""
+    return home_window().getProperty(PROP_CAN_MEASURE) == "1"
+
+
+def widest_aspect() -> float | None:
+    """Return the widest aspect ratio of the title so far (see info.framing)."""
+    return first_float(home_window().getProperty(PROP_WIDEST_ASPECT))
+
+
+def fps_drop_reading() -> tuple[int, int] | None:
+    """Return the dropped frames as ``(rate, total)``, or None (see info.fpsdrop)."""
+    rate, sep, total = home_window().getProperty(PROP_FPS_DROP).partition("|")
+    if not sep or not rate.isdigit() or not total.isdigit():
+        return None
+    return int(rate), int(total)
 
 
 def coded_frame() -> tuple[int, int] | None:

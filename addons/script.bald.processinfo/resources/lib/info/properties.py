@@ -7,6 +7,7 @@ subtitles and system.
 ``info.publish`` writes them into the window properties the skin shows.
 """
 
+import math
 import re
 
 from core import platform
@@ -25,14 +26,19 @@ from core.maps import (
 )
 from core.memo import KeyedMemo
 from core.utils import (
+    can_measure,
     clean,
     cond,
+    declared_bars,
     first_float,
     home_window,
     info,
     is_effective_dv,
+    localized,
+    measured_offsets,
     parse_offsets,
     picture_aspect_ratio,
+    widest_aspect,
 )
 from info.dvinfo import (
     get_bit_depth,
@@ -134,15 +140,22 @@ def get_VideoResolutionVar() -> str:
 # Standard aspect ratios a computed ratio snaps to.  Pixel-exact RPU offsets
 # still land slightly off (a 2.39 film would read 2.40); ratios beyond the
 # tolerance are shown as computed.
-_STANDARD_ARS = (
-    1.33, 1.37, 1.43, 1.66, 1.78, 1.85, 1.90, 2.00, 2.20, 2.35, 2.39, 2.55, 2.76,
+STANDARD_ARS = (
+    1.19, 1.33, 1.37, 1.43, 1.50, 1.60, 1.66, 1.78, 1.85, 1.90, 2.00, 2.20, 2.35,
+    2.39, 2.55, 2.59, 2.66, 2.76,
 )
 _AR_SNAP_TOLERANCE = 0.02           # relative to the standard ratio
 
 
+def is_standard_ar(ratio: float) -> bool:
+    """Return whether *ratio* is a standard one, within the tolerance."""
+    closest = min(STANDARD_ARS, key=lambda standard: abs(standard - ratio))
+    return abs(closest - ratio) <= closest * _AR_SNAP_TOLERANCE
+
+
 def _snapped_ar(ratio: float) -> str:
     """Format an aspect ratio to two decimals, snapping to a standard one."""
-    closest = min(_STANDARD_ARS, key=lambda standard: abs(standard - ratio))
+    closest = min(STANDARD_ARS, key=lambda standard: abs(standard - ratio))
     if abs(closest - ratio) <= closest * _AR_SNAP_TOLERANCE:
         ratio = closest
     return f"{ratio:.2f}"
@@ -152,38 +165,129 @@ def get_AspectRatioVar(l5_offsets: str, is_dv: bool | None = None) -> str:
     """Return the display aspect ratio of the picture inside the black bars.
 
     Kodi's ``videodar`` describes the coded frame, so a letterboxed 2.39 film
-    reads 1.78; scaling by the RPU's active-area offsets gives the visible
-    ratio.  Falls back to Kodi's value when the bars are unknown, or when
-    they are all zero outside Dolby Vision (there they are only dvinfo's
-    placeholder).  In Dolby Vision all-zero is a real "no crop".  *is_dv* may
-    pass in an already-read state.
+    reads 1.78; scaling by the black bars gives the visible ratio.  The bars
+    come from, in this order:
+
+    - the bars measured from the picture (``info.barscan``), once a frame
+      has confirmed them.  Only there on a build that can capture the
+      video;
+    - the RPU's active-area offsets, when they declare bars;
+    - all-zero offsets in Dolby Vision, a real "no crop".  Outside Dolby
+      Vision they are only dvinfo's placeholder.
+
+    Without any of these the ratio is Kodi's.  *is_dv* may pass in an
+    already-read state.
     """
     raw = clean(info("Player.Process(videodar)"))
 
-    bars = parse_offsets(l5_offsets)
-    if bars is None:
-        return raw
-
-    if not any(bars):
-        if is_dv is None:
-            is_dv = is_effective_dv()
-        if not is_dv:
+    offsets = measured_offsets()
+    if not offsets:
+        if declared_bars(l5_offsets) is None and not _is_real_no_crop(l5_offsets, is_dv):
             return raw
+        offsets = l5_offsets
 
-    ratio = picture_aspect_ratio(l5_offsets)
+    ratio = picture_aspect_ratio(offsets)
     return _snapped_ar(ratio) if ratio is not None else raw
 
 
-def get_ImaxVar() -> str:
-    """Return ``IMAX Enhanced``, ``IMAX`` or '' for the playing film.
+def _is_real_no_crop(l5_offsets: str, is_dv: bool | None) -> bool:
+    """Return whether all-zero offsets mean a picture that fills the frame."""
+    if parse_offsets(l5_offsets) is None:
+        return False
+    return is_effective_dv() if is_dv is None else is_dv
 
-    Recognised by release name or title list (see ``info.imax``) and shown
-    for the whole runtime: the badge describes the film, not the current
-    framing.
+
+# An IMAX scene is at least this much taller than the film's regular
+# framing: 2.39 -> 1.90 and 2.20 -> 1.78 are a fifth apart, two neighbouring
+# standard ratios (2.35 and 2.39) a fiftieth.
+_IMAX_SCENE_BELOW = 0.9
+# The widest picture IMAX itself is shown in (1.90:1; 1.78 and 1.43 are
+# taller), with the room the snapping leaves.
+_IMAX_WIDEST = 1.92
+
+
+def is_framing_known(l5_offsets: str) -> bool:
+    """Return whether the aspect ratio shown is that of the picture.
+
+    It is on a build that measures the bars, and where the RPU's
+    *l5_offsets* declare them.  Otherwise the ratio is Kodi's coded frame
+    (all-zero offsets included: they are often just a missing L5), which
+    says nothing about the framing on screen.
     """
-    if not is_known_imax_title():
+    return can_measure() or declared_bars(l5_offsets) is not None
+
+
+def is_imax_scene(aspect: str) -> bool:
+    """Return whether an IMAX film is showing one of its IMAX scenes.
+
+    True while the picture (*aspect*, as shown in the row) has one of
+    IMAX's own ratios, 1.90:1 or taller, or is clearly taller than the
+    widest framing the title has shown so far.  The film's regular framing
+    (2.39:1, say) is no IMAX scene.
+    """
+    current = first_float(aspect)
+    if current is None or not is_known_imax_title():
+        return False
+    widest = widest_aspect()
+    return current <= _IMAX_WIDEST or (
+        widest is not None and current < widest * _IMAX_SCENE_BELOW)
+
+
+def get_ImaxVar(aspect: str, framing_known: bool) -> str:
+    """Return ``IMAX Enhanced``, ``IMAX`` or '' for the picture on screen.
+
+    The film is recognised by release name or title list (see
+    ``info.imax``); the mark shows only while it plays one of its IMAX
+    scenes (see ``is_imax_scene``), not during its regular framing.
+
+    Where the framing is not known (*framing_known*, see
+    ``is_framing_known``) the mark describes the film and stays for the
+    whole runtime.
+    """
+    if not is_known_imax_title() or (framing_known and not is_imax_scene(aspect)):
         return ""
     return "IMAX Enhanced" if is_enhanced_title() else "IMAX"
+
+
+# What a standard aspect ratio is commonly called: a name, or the id of a
+# translated one.  1.43 and 1.90 are missing on purpose: they are IMAX's
+# ratios, the IMAX mark says so for a recognised film, and calling any other
+# film "IMAX" would light the IMAX badge of the dashboard and the app.
+_AR_FORMATS: dict[str, str | int] = {
+    "1.19": "Movietone",
+    "1.33": "4:3",
+    "1.37": "Academy",
+    "1.50": "VistaVision",
+    "1.60": "16:10",
+    "1.66": 32492,                  # European widescreen
+    "1.78": "16:9",
+    "1.85": 32493,                  # Cinema widescreen
+    "2.00": "Univisium",
+    "2.20": "70 mm",
+    "2.35": "Scope",
+    "2.39": "Scope",
+    "2.55": "CinemaScope",
+    "2.59": "Cinerama",
+    "2.66": "CinemaScope",          # the early, wider one
+    "2.76": "Ultra Panavision",
+}
+
+
+def get_AspectFormatVar(aspect: str, framing_known: bool) -> str:
+    """Return the common name of the format with ratio *aspect*, or ''.
+
+    *aspect* is the ratio as shown in the row; only one that snapped to a
+    standard ratio has a name.  An IMAX scene shows the IMAX mark in the
+    same place instead (see ``get_ImaxVar``).
+
+    Only where the framing is known (*framing_known*, see
+    ``is_framing_known``): elsewhere the ratio is just Kodi's coded frame,
+    and naming that would be a guess.
+    """
+    name = _AR_FORMATS.get(aspect)
+    if name is None or not framing_known or is_imax_scene(aspect):
+        return ""
+    return localized(name) if isinstance(name, int) else name
 
 
 def get_VideoBitrateMBVar() -> str:
@@ -564,31 +668,63 @@ def get_SubtitleCodecVar() -> str:
 
 # --- System properties -----------------------------------------------------
 
-_CPU_CORE_RE = re.compile(r"#\d+:\s*([\d.]+)%")
+_CPU_CORE_RE = re.compile(r"#(\d+):\s*([^%\s]+)%")
+
+# The last finite load of each core, by core number.  Kodi reports a core as
+# ``nan%`` when its /proc/stat counters did not move between two samples (a
+# read within the same tick, or a core the SoC parked), so such a core keeps
+# its previous reading instead of breaking the row.
+_last_core_loads: dict[int, float] = {}
 
 
 def _cpu_core_loads(raw: str) -> list[float]:
-    """Return the per-core percentages from ``System.CpuUsage``."""
+    """Return the per-core percentages from ``System.CpuUsage``.
+
+    A core reading ``nan`` / ``inf`` takes its last finite load; one never
+    read before, or unreadable text, is skipped.
+    """
     loads = []
-    for val in _CPU_CORE_RE.findall(raw):
+    for core, val in _CPU_CORE_RE.findall(raw):
         try:
-            loads.append(float(val))
+            load = float(val)
         except ValueError:
             continue
+        index = int(core)
+        if math.isfinite(load):
+            load = max(0.0, min(load, 100.0))
+            _last_core_loads[index] = load
+        elif index in _last_core_loads:
+            load = _last_core_loads[index]
+        else:
+            continue
+        loads.append(load)
     return loads
 
 
+# The more cores, the tighter the row, so it still ends within the bars
+# beneath it: up to this many each load keeps its percent sign...
+_CPU_PERCENT_CORES = 5
+# ...and up to this many they are parted by " | " rather than ", ".
+_CPU_PIPED_CORES = 7
+
+
 def get_CpuUsageVar() -> str:
-    """Return the per-core CPU load, e.g. ``12 | 08 | 15 | 10``."""
-    raw = info("System.CpuUsage")
-    if not raw:
-        return ""
+    """Return the per-core CPU load, or ''.
 
-    loads = _cpu_core_loads(raw)
-    if not loads:
-        return raw
+    Up to ``_CPU_PERCENT_CORES`` cores ``12% | 08% | 15% | 10% | 11%``, up to
+    ``_CPU_PIPED_CORES`` ``12 | 08 | 15 | 10 | 11 | 09``, beyond that
+    ``12, 08, 15, 10, 11, 09, 14, 13``.
+    """
+    loads = _cpu_core_loads(info("System.CpuUsage"))
+    unit = "%" if len(loads) <= _CPU_PERCENT_CORES else ""
+    separator = " | " if len(loads) <= _CPU_PIPED_CORES else ", "
+    return separator.join(f"{int(v):02d}{unit}" for v in loads)
 
-    return " | ".join(f"{int(v):02d}" for v in loads)
+
+def get_CpuTotalProgressVar() -> float:
+    """Return the average CPU load over all cores as 0-100 for the bar."""
+    loads = _cpu_core_loads(info("System.CpuUsage"))
+    return sum(loads) / len(loads) if loads else 0.0
 
 
 def get_CpuTopUsageVar() -> str:

@@ -1004,16 +1004,16 @@ msgid "In / drop / out"
 msgstr "输入 / 丢帧 / 输出"
 
 msgctxt "#32249"
-msgid "Processor"
-msgstr "处理器"
+msgid "CPU cores"
+msgstr "CPU 核心"
 
 msgctxt "#32250"
 msgid "Temperature"
 msgstr "温度"
 
 msgctxt "#32251"
-msgid "Memory usage"
-msgstr "内存使用"
+msgid "CPU / RAM"
+msgstr "CPU / 内存"
 
 msgctxt "#32252"
 msgid "Player cache"
@@ -1470,3 +1470,507 @@ msgstr "%s 小时"
 msgctxt "#32365"
 msgid "Dolby Vision"
 msgstr "杜比视界"
+
+msgctxt "#32366"
+msgid "Chapter %s"
+msgstr "第 %s 章"
+
+msgctxt "#32367"
+msgid "Chapter %s of %s"
+msgstr "第 %s 章，共 %s 章"
+
+msgctxt "#32368"
+msgid "Progress bar"
+msgstr "进度条"
+
+msgctxt "#32369"
+msgid "Show chapter markers"
+msgstr "显示章节标记"
+
+msgctxt "#32370"
+msgid "About the film"
+msgstr "关于电影"
+
+msgctxt "#32372"
+msgid "My rating"
+msgstr "我的评分"
+
+msgctxt "#32373"
+msgid "Top 250 · #%s"
+msgstr "Top 250 · 第 %s 名"
+
+msgctxt "#32378"
+msgid "Cast"
+msgstr "演员"
+
+msgctxt "#32383"
+msgid "Ratings"
+msgstr "评分"
+
+msgctxt "#32384"
+msgid "MDBList API key"
+msgstr "MDBList API 密钥"
+
+msgctxt "#32385"
+msgid "With a free key from mdblist.com (Preferences → API), the overview card shows the ratings MDBList gathers for a film: IMDb, TMDb, Trakt, Letterboxd, Rotten Tomatoes, Metacritic and more. To ask, the film's IMDb or TMDb id is sent to MDBList. Left empty, the card shows the ratings Kodi's library holds."
+msgstr "填入 mdblist.com 的免费密钥（Preferences → API）后，概览卡片会为影片显示 MDBList 汇总的评分：IMDb、TMDb、Trakt、Letterboxd、Rotten Tomatoes、Metacritic 等。为此会把影片的 IMDb 或 TMDb 编号发送给 MDBList。留空时，卡片显示 Kodi 媒体库中的评分。"
+
+msgctxt "#32386"
+msgid "Director"
+msgstr "导演"
+
+msgctxt "#32387"
+msgid "WhatsOn API key (optional)"
+msgstr "WhatsOn API 密钥（可选）"
+
+msgctxt "#32388"
+msgid "For every film, the overview card asks WhatsOn (whatson-api.onrender.com, free for non-commercial use) whether Rotten Tomatoes certified it: a seal on the Tomatometer for Certified Fresh, on the Popcornmeter for Verified Hot. Where neither MDBList nor the library has one of the two ratings, WhatsOn's is shown. Without a key WhatsOn answers 40 times an hour and 200 times a day; with a free key from its author (pierrevano.github.io), 200 times an hour and 1,000 a day. To ask, the film's IMDb or TMDb id is sent to WhatsOn, once per film."
+msgstr "概览卡片会为每部影片向 WhatsOn（whatson-api.onrender.com，非商业用途免费）查询 Rotten Tomatoes 是否给予认证：新鲜度（Tomatometer）上的印章表示 Certified Fresh，爆米花指数（Popcornmeter）上的印章表示 Verified Hot。若 MDBList 和媒体库都缺少其中某项评分，则显示 WhatsOn 的评分。无密钥时 WhatsOn 每小时应答 40 次、每天 200 次；使用作者提供的免费密钥（pierrevano.github.io）时每小时 200 次、每天 1000 次。为此会把影片的 IMDb 或 TMDb 编号发送给 WhatsOn，每部影片一次。"
+
+msgctxt "#32389"
+msgid "%s won"
+msgstr "获得 %s 项"
+
+msgctxt "#32390"
+msgid "%s nominated"
+msgstr "%s 项提名"
+
+msgctxt "#32391"
+msgid "Audio offset"
+msgstr "音频偏移"
+
+msgctxt "#32392"
+msgid "Subtitle offset"
+msgstr "字幕偏移"
+
+msgctxt "#32394"
+msgid "Reset to 0"
+msgstr "重置为 0"
+
+msgctxt "#32395"
+msgid "Sort by"
+msgstr "排序方式"
+
+msgctxt "#32396"
+msgid "Title"
+msgstr "标题"
+
+msgctxt "#32397"
+msgid "Year"
+msgstr "年份"
+
+msgctxt "#32398"
+msgid "Rating"
+msgstr "评分"
+
+msgctxt "#32399"
+msgid "Date added"
+msgstr "添加日期"
+
+msgctxt "#32400"
+msgid "Runtime"
+msgstr "时长"
+
+msgctxt "#32401"
+msgid "All genres"
+msgstr "所有类型"
+
+msgctxt "#32402"
+msgid "All picture formats"
+msgstr "所有画面格式"
+
+msgctxt "#32403"
+msgid "All resolutions"
+msgstr "所有分辨率"
+
+msgctxt "#32404"
+msgid "All audio formats"
+msgstr "所有音频格式"
+
+msgctxt "#32405"
+msgid "Next up"
+msgstr "接下来"
+
+msgctxt "#32406"
+msgid "Details"
+msgstr "详情"
+
+msgctxt "#32407"
+msgid "Writer"
+msgstr "编剧"
+
+msgctxt "#32408"
+msgid "Studio"
+msgstr "制片公司"
+
+msgctxt "#32409"
+msgid "The details could not be read."
+msgstr "无法读取详情。"
+
+msgctxt "#32410"
+msgid "Genre"
+msgstr "类型"
+
+msgctxt "#32411"
+msgid "Close"
+msgstr "关闭"
+
+msgctxt "#32412"
+msgid "No titles match the filter"
+msgstr "没有符合筛选条件的标题"
+
+msgctxt "#32413"
+msgid "Ascending"
+msgstr "升序"
+
+msgctxt "#32414"
+msgid "Descending"
+msgstr "降序"
+
+msgctxt "#32415"
+msgid "Arrange cards"
+msgstr "排列卡片"
+
+msgctxt "#32416"
+msgid "Move a card with the arrows, or take it off this tab with the eye. Long-press or right-click any card heading to come back here."
+msgstr "用箭头移动卡片，或用眼睛图标将其从此标签页移除。长按或右键单击任意卡片标题即可回到这里。"
+
+msgctxt "#32417"
+msgid "Done"
+msgstr "完成"
+
+msgctxt "#32418"
+msgid "Reset"
+msgstr "重置"
+
+msgctxt "#32419"
+msgid "Move up"
+msgstr "上移"
+
+msgctxt "#32420"
+msgid "Move down"
+msgstr "下移"
+
+msgctxt "#32421"
+msgid "Remove card"
+msgstr "移除卡片"
+
+msgctxt "#32422"
+msgid "Show card again"
+msgstr "重新显示卡片"
+
+msgctxt "#32423"
+msgid "Hidden"
+msgstr "已隐藏"
+
+msgctxt "#32424"
+msgid "Every card on this tab is hidden."
+msgstr "此标签页上的所有卡片均已隐藏。"
+
+msgctxt "#32425"
+msgid "Tabs"
+msgstr "标签页"
+
+msgctxt "#32426"
+msgid "Choose which tabs appear in the bar. Live and Settings are always there. Some tabs only appear when there is something to show."
+msgstr "选择栏中显示哪些标签页。直播和设置始终显示。部分标签页仅在有内容可显示时出现。"
+
+msgctxt "#32427"
+msgid "Cards"
+msgstr "卡片"
+
+msgctxt "#32428"
+msgid "Long-press or right-click the heading of a card to move the cards on that tab around, remove them or put them back."
+msgstr "长按或右键单击卡片标题，即可移动、移除或恢复该标签页上的卡片。"
+
+msgctxt "#32429"
+msgid "Reset all cards"
+msgstr "重置所有卡片"
+
+msgctxt "#32430"
+msgid "Every card back in its place on every tab, and every removed card shown again."
+msgstr "每个标签页上的每张卡片都回到原位，所有已移除的卡片重新显示。"
+
+msgctxt "#32431"
+msgid "Go to series"
+msgstr "前往剧集"
+
+msgctxt "#32432"
+msgid "Player"
+msgstr "播放器"
+
+msgctxt "#32433"
+msgid "%s episodes"
+msgstr "%s 集"
+
+msgctxt "#32434"
+msgid "About the episode"
+msgstr "关于剧集"
+
+msgctxt "#32435"
+msgid "Awards"
+msgstr "奖项"
+
+msgctxt "#32436"
+msgid "Dimmed icons indicate nominations."
+msgstr "暗淡的图标表示提名。"
+
+msgctxt "#32437"
+msgid "Description"
+msgstr "简介"
+
+msgctxt "#32438"
+msgid "TMDb API key"
+msgstr "TMDb API 密钥"
+
+msgctxt "#32439"
+msgid "Optional: fill missing cast, director and writer portraits from TMDb, link each person to their TMDb page, show a film's cinema release, budget, box office and film series, a series' status, and recommendations from your own library, in the app and dashboard. Enter your TMDb API key or API read access token. Kodi portraits take priority."
+msgstr "可选：通过 TMDb 补充应用和仪表板中缺少的演员、导演及编剧照片，并显示电影系列、剧集状态以及来自你媒体库的推荐。输入 TMDb API 密钥或只读访问令牌。优先使用 Kodi 照片。"
+
+msgctxt "#32440"
+msgid "About the programme"
+msgstr "关于节目"
+
+msgctxt "#32441"
+msgid "In cinemas"
+msgstr "上映日期"
+
+msgctxt "#32442"
+msgid "Budget"
+msgstr "预算"
+
+msgctxt "#32443"
+msgid "Box office"
+msgstr "票房"
+
+msgctxt "#32444"
+msgid "Production country"
+msgstr "制片国家"
+
+msgctxt "#32445"
+msgid "Crew"
+msgstr "制作团队"
+
+msgctxt "#32446"
+msgid "Producer"
+msgstr "制片人"
+
+msgctxt "#32447"
+msgid "Executive Producer"
+msgstr "执行制片人"
+
+msgctxt "#32448"
+msgid "Co-Producer"
+msgstr "联合制片人"
+
+msgctxt "#32449"
+msgid "Associate Producer"
+msgstr "助理制片人"
+
+msgctxt "#32450"
+msgid "Line Producer"
+msgstr "制片主任"
+
+msgctxt "#32451"
+msgid "Original Music Composer"
+msgstr "原创音乐"
+
+msgctxt "#32452"
+msgid "Music"
+msgstr "音乐"
+
+msgctxt "#32453"
+msgid "Director of Photography"
+msgstr "摄影指导"
+
+msgctxt "#32454"
+msgid "Editor"
+msgstr "剪辑"
+
+msgctxt "#32455"
+msgid "Casting"
+msgstr "选角"
+
+msgctxt "#32456"
+msgid "Production Design"
+msgstr "美术设计"
+
+msgctxt "#32457"
+msgid "Art Direction"
+msgstr "艺术指导"
+
+msgctxt "#32458"
+msgid "Set Decoration"
+msgstr "布景"
+
+msgctxt "#32459"
+msgid "Costume Design"
+msgstr "服装设计"
+
+msgctxt "#32460"
+msgid "Makeup Artist"
+msgstr "化妆师"
+
+msgctxt "#32461"
+msgid "Visual Effects Supervisor"
+msgstr "视觉特效总监"
+
+msgctxt "#32462"
+msgid "Sound Designer"
+msgstr "声音设计"
+
+msgctxt "#32463"
+msgid "Stunt Coordinator"
+msgstr "特技协调"
+
+msgctxt "#32464"
+msgid "Screenplay"
+msgstr "编剧"
+
+msgctxt "#32465"
+msgid "Novel"
+msgstr "原著小说"
+
+msgctxt "#32466"
+msgid "Story"
+msgstr "故事"
+
+msgctxt "#32467"
+msgid "Characters"
+msgstr "角色创作"
+
+msgctxt "#32468"
+msgid "Creator"
+msgstr "创作者"
+
+msgctxt "#32469"
+msgid "Teleplay"
+msgstr "电视剧本"
+
+msgctxt "#32470"
+msgid "Assistant Director"
+msgstr "副导演"
+
+msgctxt "#32471"
+msgid "Script Supervisor"
+msgstr "场记"
+
+msgctxt "#32472"
+msgid "Supervising Sound Editor"
+msgstr "声音剪辑总监"
+
+msgctxt "#32473"
+msgid "Profit"
+msgstr "利润"
+
+msgctxt "#32474"
+msgid "Loss"
+msgstr "亏损"
+
+msgctxt "#32475"
+msgid "This film"
+msgstr "本片"
+
+msgctxt "#32476"
+msgid "More like this in your library"
+msgstr "媒体库中的类似内容"
+
+msgctxt "#32477"
+msgid "Status"
+msgstr "状态"
+
+msgctxt "#32478"
+msgid "Returning series"
+msgstr "连载中"
+
+msgctxt "#32479"
+msgid "Ended"
+msgstr "已完结"
+
+msgctxt "#32480"
+msgid "Canceled"
+msgstr "已取消"
+
+msgctxt "#32481"
+msgid "In production"
+msgstr "制作中"
+
+msgctxt "#32482"
+msgid "Planned"
+msgstr "计划中"
+
+msgctxt "#32483"
+msgid "Pilot"
+msgstr "试播集"
+
+msgctxt "#32484"
+msgid "Network"
+msgstr "播出平台"
+
+msgctxt "#32485"
+msgid "Next episode"
+msgstr "下一集"
+
+msgctxt "#32486"
+msgid "Last episode"
+msgstr "最新一集"
+
+msgctxt "#32487"
+msgid "Seasons/Episodes"
+msgstr "季/集"
+
+msgctxt "#32488"
+msgid "Not in your library – opens TMDb"
+msgstr "不在你的媒体库中 – 在 TMDb 中打开"
+
+msgctxt "#32489"
+msgid "Measure the aspect ratio from the picture"
+msgstr "从画面测量宽高比"
+
+msgctxt "#32490"
+msgid "For canary builds: finds the black bars in the picture itself and shows the aspect ratio inside them, live, also where Dolby Vision L5 metadata is present. The L5 row is not affected. Needs a CoreELEC build that can capture the video; on other builds nothing changes. A dark scene keeps the last confirmed value."
+msgstr "适用于 canary 版本：在画面中查找黑边，并实时显示黑边内的宽高比，即使存在杜比视界 L5 元数据也是如此。L5 行不受影响。需要能够捕获视频的 CoreELEC 版本；在其他版本上不会有任何变化。暗场景中保留最后确认的值。"
+
+msgctxt "#32492"
+msgid "European widescreen"
+msgstr "欧洲宽银幕"
+
+msgctxt "#32493"
+msgid "Cinema widescreen"
+msgstr "影院宽银幕"
+
+msgctxt "#32494"
+msgid "OMDb API key"
+msgstr "OMDb API 密钥"
+
+msgctxt "#32495"
+msgid "With a free key from omdbapi.com, a title's details show under the Oscars, Golden Globes, BAFTAs and Emmys how many awards it won and was nominated for in all, as IMDb counts them. OMDb is asked only when a title's details are opened, never for a list: a free key answers 1,000 times a day. To ask, the title's IMDb id is sent to OMDb. Left empty, only the big awards are shown."
+msgstr "填入 omdbapi.com 的免费密钥后，影片详情会在奥斯卡、金球奖、英国电影学院奖和艾美奖下方显示其获奖和提名的总数（按 IMDb 的统计）。仅在打开某个影片的详情时才会查询 OMDb，不会为列表查询：免费密钥每天可查询 1,000 次。为此会把影片的 IMDb 编号发送给 OMDb。留空时只显示主要奖项。"
+
+msgctxt "#32496"
+msgid "%s wins"
+msgstr "获奖 %s 项"
+
+msgctxt "#32497"
+msgid "1 win"
+msgstr "获奖 1 项"
+
+msgctxt "#32498"
+msgid "%s nominations"
+msgstr "提名 %s 项"
+
+msgctxt "#32499"
+msgid "1 nomination"
+msgstr "提名 1 项"
+
+msgctxt "#32500"
+msgid "%s in total"
+msgstr "共 %s"
+
+msgctxt "#32501"
+msgid "%s votes"
+msgstr "%s 票"
+
+msgctxt "#32502"
+msgid "1 vote"
+msgstr "1 票"
